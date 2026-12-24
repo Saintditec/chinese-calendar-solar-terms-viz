@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>G05 · 历代历法中的二十四节气演变 —— 总览</title>
+<link rel="stylesheet" href="assets/css/common.css">
+<style>
+  /* 苏州石刻天文图底纹：白底墨线经反相转为暗色碑拓质感，仅在面板缝隙透出 */
+  #bgStar { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+  #bgStar::before { content: ""; position: absolute; inset: 0;
+    background: url("assets/img/starmap.jpg") center/cover no-repeat;
+    filter: invert(.92) sepia(.5) saturate(1.35) hue-rotate(-14deg) brightness(.92); opacity: .12; }
+  #bgStar::after { content: ""; position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 50% 42%, rgba(14,20,27,.42), rgba(14,20,27,.9) 78%); }
+
+  /* ---- 首页专属布局：中列时钟居中，底部河流通栏 ---- */
+  .wrap { height: calc(100vh - 72px - 46px - 194px); }
+  .col-l { width: 21%; } .col-c { width: 52%; } .col-r { width: 27%; }
+  /* 节气歌 · 标题正下方居中窄带 · 横向无缝循环 */
+  .poem-bar { height: 38px; width: 680px; max-width: 60%; margin: 4px auto 2px; overflow: hidden; position: relative;
+    border-top: 1px dashed rgba(212,169,79,.22); border-bottom: 1px dashed rgba(212,169,79,.22); }
+  .poem-bar .line { position: absolute; left: 0; top: 0; height: 38px; white-space: nowrap;
+    animation: poemRun 34s linear infinite; }
+  .poem-bar:hover .line { animation-play-state: paused; }
+  @keyframes poemRun { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  .poem-bar b { display: inline-block; line-height: 38px; padding: 0 30px; font-weight: 400;
+    font-size: 15px; letter-spacing: 3px; color: rgba(212,169,79,.78);
+    font-family: "STKaiti", "楷体", "KaiTi", serif; }
+  .poem-bar i { display: inline-block; line-height: 38px; font-style: normal; color: rgba(212,169,79,.35); }
+  /* 古风背景音乐按钮 */
+  #musicBtn { position: fixed; right: 16px; bottom: 16px; z-index: 9999; width: 44px; height: 44px; border-radius: 50%;
+    border: 1px solid var(--gold); background: rgba(14,20,27,.82); color: var(--gold); font-size: 20px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; transition: all .25s; }
+  #musicBtn:hover { background: var(--gold); color: #0e141b; }
+  #musicBtn.on { background: var(--gold); color: #0e141b; box-shadow: 0 0 14px rgba(212,169,79,.6); }
+  #musicBtn.on .note { display: inline-block; animation: spin 3.2s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #musicHint { position: fixed; right: 16px; bottom: 68px; z-index: 9999; padding: 7px 12px; font-size: 12.5px;
+    color: var(--text); background: rgba(14,20,27,.9); border: 1px solid var(--gold); border-radius: 4px;
+    opacity: 0; transform: translateY(6px); transition: opacity .6s ease, transform .6s ease; pointer-events: none; white-space: nowrap; }
+  #musicHint.show { opacity: 1; transform: none; }
+  /* 节气简介面板（悬停时钟联动） */
+  #termChips { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 6px 10px; }
+  #termChips span { padding: 4px 10px; font-size: 12.5px; cursor: pointer; border-radius: 2px;
+    color: #0e141b; opacity: .4; transition: all .15s; }
+  #termChips span:hover, #termChips span.on { opacity: 1; transform: translateY(-2px); }
+  #termInfo { font-size: 13.5px; line-height: 2.1; color: var(--text-dim); padding: 8px 10px; min-height: 96px;
+    border-top: 1px dashed rgba(212,169,79,.2); }
+  #termInfo b { font-size: 16px; letter-spacing: 1px; }
+  #termInfo i { font-style: normal; color: var(--cyan); }
+  #chronoBox { flex: 1; min-height: 0; position: relative; }
+  #chronoBox canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+  .chrono-top { position: absolute; top: 2px; left: 8px; right: 8px; display: flex; align-items: baseline; gap: 16px; pointer-events: none; }
+  .chrono-top button { pointer-events: auto; margin-left: auto; background: transparent; border: 1px solid var(--gold);
+    color: var(--gold); padding: 5px 14px; font-size: 12.5px; letter-spacing: 1px; cursor: pointer; }
+  .chrono-top button.on { background: var(--gold); color: #0e141b; }
+  #yearTag { font-size: 19px; color: var(--gold); letter-spacing: 1px; }
+  #termTag { font-size: 13px; color: var(--cyan); }
+  #liveMini { position: absolute; left: 10px; bottom: 6px; font-size: 12.5px; color: var(--text-dim); pointer-events: none; }
+  #liveMini b { color: var(--cyan); font-weight: 600; }
+  #dynTip { position: absolute; display: none; z-index: 5; pointer-events: none; max-width: 300px;
+    background: rgba(14,20,27,.94); border: 1px solid var(--gold); padding: 8px 12px; font-size: 12.5px;
+    line-height: 1.9; color: var(--text); box-shadow: 0 6px 22px rgba(0,0,0,.5); }
+  #dynTip .t { color: var(--gold); font-size: 14.5px; letter-spacing: 1px; }
+  #dynTip .c { color: var(--cyan); }
+  .river-band { height: 184px; flex: none; margin: 0 12px 10px; padding-top: 6px; }
+  .river-band .chart { min-height: 0; }
+  .river-wrap { position: relative; flex: 1; min-height: 0; overflow: hidden;
+    transition: clip-path 1.8s cubic-bezier(.22,.61,.36,1); }
+  .river-wrap.wiping { clip-path: inset(0 100% 0 0); }
+  #cRiver { position: absolute; inset: 0;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 5%, #000 95%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 5%, #000 95%, transparent 100%); }
+  .river-fx { position: absolute; inset: 0; pointer-events: none; }
+  .river-fx .grain { position: absolute; inset: 0; opacity: .06; mix-blend-mode: screen;
+    background: url(assets/img/starmap.jpg) center/cover no-repeat; }
+  .river-fx .light { position: absolute; inset: 0; mix-blend-mode: soft-light;
+    background: linear-gradient(180deg, rgba(245,210,128,.34) 0%, rgba(245,210,128,.05) 45%, rgba(0,0,0,.34) 100%); }
+  #riverMarks { position: absolute; inset: 0; pointer-events: none; }
+  #riverMarks .ev { position: absolute; top: 2px; bottom: 20px; width: 1px;
+    background: linear-gradient(180deg, rgba(212,169,79,.5), rgba(212,169,79,.04)); }
+  #riverMarks .ev i { position: absolute; left: 6px; top: 0; font-style: normal; white-space: nowrap;
+    font-size: 10.5px; letter-spacing: .6px; color: rgba(236,228,208,.88); text-shadow: 0 1px 4px #000; }
+  #riverMarks .ev i::before { content: ""; position: absolute; left: -6px; top: 4px; width: 4px; height: 4px;
+    border-radius: 50%; background: #c9553f; box-shadow: 0 0 6px rgba(201,85,63,.75); }
+  #riverMarks .ev.r i { left: auto; right: 6px; }
+  #riverMarks .ev.r i::before { left: auto; right: -6px; }
+  #riverMarks .dyn { position: absolute; bottom: 2px; transform: translateX(-50%); font-size: 10px;
+    letter-spacing: 2px; color: rgba(212,169,79,.45); text-shadow: 0 1px 3px #000; }
+</style>
+</head>
+<body>
+<div id="bgStar"></div>
+<div class="header">
+  <span class="sub">数据可视化课程设计 · 选题编号 G05</span>
+  <h1>历代历法中的二十四节气演变</h1>
+  <div class="nav">
+    <a class="active" href="index.html">历法总览</a>
+    <a href="evolution.html">演变科普</a>
+    <a href="accuracy.html">精度演化</a>
+    <a href="network.html">传承网络</a>
+    <a href="javascript:;" id="tourBtn" style="border-color:var(--gold);color:var(--gold)">▶ 展厅导览</a>
+  </div>
+</div>
+
+<div class="poem-bar"><div class="line" id="poemLine"></div></div>
+
+<div class="wrap">
+  <!-- 左列：排行 + 节气简介 -->
+  <div class="col col-l">
+    <div class="panel" style="flex:1.15"><span class="c3"></span>
+      <h3>历代修历排行<small>据诸史律历志约计 · 单击推进时钟</small></h3>
+      <div id="cRank" class="chart"></div>
+    </div>
+    <div class="panel" style="flex:1"><span class="c3"></span>
+      <h3>节气简介<small>悬停时钟内环节气 · 或悬停下方胶囊</small></h3>
+      <div id="termChips"></div>
+      <div id="termInfo">← 把鼠标移到地球外圈的节气点上，这里会显示该节气的日期、类别与含义。</div>
+    </div>
+  </div>
+
+  <!-- 中列：历法时钟（无框全幅） -->
+  <div class="col col-c">
+    <div id="chronoBox">
+      <canvas id="chrono"></canvas>
+      <div class="chrono-top">
+        <span id="yearTag"></span><span id="termTag"></span>
+        <button id="replayBtn">▶ 回放 1749 年</button>
+      </div>
+      <div id="liveMini"></div>
+      <div id="dynTip"></div>
+    </div>
+    <div class="sel-bar" id="selBar">
+      <span class="hint">← 单击时钟环上金菱形（颁历之年）查看历法档案 · 悬停外环朝代带看该朝修历 · 双击菱形进入精度页</span>
+    </div>
+  </div>
+
+  <!-- 右列：词云通高 -->
+  <div class="col col-r">
+    <div class="panel"><span class="c3"></span>
+      <h3>主题词云 · 点击即达<small>字号=传承关联度/史志引用密度 · 金历法 青人物 红方法 蓝节气 灰史志</small></h3>
+      <div id="cCloud" class="chart"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 底部通栏：方法演化河流 -->
+<div class="panel river-band"><span class="c3"></span>
+  <h3>节气推算关键方法的演化河流<small>带宽 = 该方法在历代修历中的推广强度 · 悬停查看某年各法消长</small></h3>
+  <div class="river-wrap">
+    <div id="cRiver" class="chart"></div>
+    <div id="riverMarks"></div>
+    <div class="river-fx"><div class="grain"></div><div class="light"></div></div>
+  </div>
+</div>
+
+<button id="musicBtn" title="古风背景音乐（点击播放 / 暂停）"><span class="note">♪</span></button>
+<div id="musicHint">♪ 点击播放古风背景音乐</div>
+<audio id="bgm" src="assets/audio/bgm.mp3" loop preload="auto"></audio>
+
+<script src="assets/js/echarts.min.js"></script>
+<script src="assets/js/echarts-wordcloud.min.js"></script>
+<script src="assets/js/data.js"></script>
+<script>
+var D = window.G05_DATA;
+var GOLD = "#d4a94f", CYAN = "#46b8a2", DIM = "#97a3ae", RED = "#c9553f", BLUE = "#7f9bd6", PURPLE = "#b58fc6";
+var CAT_COLOR = { "季节": GOLD, "气温": CYAN, "降水": BLUE, "物候": PURPLE };
+var AXIS = { axisLine: { lineStyle: { color: "rgba(212,169,79,.4)" } }, axisLabel: { color: DIM, fontSize: 11 }, splitLine: { lineStyle: { color: "rgba(255,255,255,.05)" } } };
+var TIP = { backgroundColor: "rgba(14,20,27,.92)", borderColor: GOLD, textStyle: { color: "#e6ddc8", fontSize: 12 } };
+var cal = D.calendars.filter(function (c) { return !c.compare; });
+var ST = D.solterms;
+
+function fmtYear(y) { return y < 0 ? "前" + (-y) : "" + y; }
+
+/* ---- 节气歌 · 横向无缝循环 ---- */
+(function () {
+  var unit = "";
+  for (var k = 0; k < 2; k++) unit += "<b>春雨惊春清谷天，夏满芒夏暑相连。秋处露秋寒霜降，冬雪雪冬小大寒。</b><i>✦</i>";
+  document.getElementById("poemLine").innerHTML = unit + unit;
+})();
+
+/* ---- 节气简介面板（与时钟内环双向联动） ---- */
+var chipBox = document.getElementById("termChips"), termInfo = document.getElementById("termInfo");
+function setTermInfo(i) {
+  var s = ST[i];
+  termInfo.innerHTML = "<b style='color:" + CAT_COLOR[s.c] + "'>" + s.n + "</b>（" + s.d + " · " + s.c + "类）：" +
+    "<i>" + s.m + "</i>。出自《淮南子·天文训》所载节气体系。";
+  for (var k = 0; k < chipBox.children.length; k++) chipBox.children[k].classList.toggle("on", k === i);
+}
+ST.forEach(function (s, k) {
+  var el = document.createElement("span");
+  el.textContent = s.n; el.style.background = CAT_COLOR[s.c];
+  el.onmouseenter = function () { setTermInfo(k); if (window.__chronoFocusTerm) window.__chronoFocusTerm(k); };
+  chipBox.appendChild(el);
+});
+
+/* ================= 历法时钟（canvas 实时渲染，原科普首页迁入） ================= */
+(function () {
+  var box = document.getElementById("chronoBox"), cv = document.getElementById("chrono");
+  var ctx = cv.getContext("2d");
+  var Y0 = -104, Y1 = 1645, SPAN = Y1 - Y0, V = 18 * Math.PI / 180;
+  var DYN_COLOR = [GOLD, PURPLE, BLUE, RED, CYAN, "#c9a227", "#8fb06a"];
+  var GROUP_DY = { "两汉": ["西汉", "东汉"], "魏晋南北朝": ["南朝"], "隋": ["隋"], "唐": ["唐初", "唐"], "五代两宋金": ["金"], "元": ["元"], "明": [] };
+  var GROUP_REF = { "两汉": 4, "魏晋南北朝": 20, "隋": 3, "唐": 8, "五代两宋金": 24, "元": 2, "明": 2 };
+  var DYN_NOTE = {
+    "两汉": "太初历首编节气入历，四分历定回归年 365¼",
+    "魏晋南北朝": "祖冲之入岁差，大明历会数始密",
+    "隋": "刘焯定朔、论日行迟疾，法出前表",
+    "唐": "一行大衍历，等间距内插推太阳视行",
+    "五代两宋金": "统天历得 365.2425，与授时历同值",
+    "元": "郭守敬四丈高表+招差术，精度登顶",
+    "明": "沿用大统历，定气法至清初方立"
+  };
+  var st = { year: Y0, ring: 0, spin: 0, drag: null, focus: null, focusUntil: 0, replay: false,
+             targetYear: null, hoverDyn: null, hoverTerm: null, w: 0, h: 0 };
+  var yearTag = document.getElementById("yearTag"), termTag = document.getElementById("termTag"),
+      mini = document.getElementById("liveMini"), replayBtn = document.getElementById("replayBtn"),
+      dynTip = document.getElementById("dynTip");
+
+  function fit() {
+    var r = box.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    st.w = r.width; st.h = r.height;
+    cv.width = Math.max(2, r.width * dpr); cv.height = Math.max(2, r.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  fit(); window.__chronoFit = fit; window.addEventListener("resize", fit);
+
+  replayBtn.onclick = function () {
+    st.replay = !st.replay;
+    if (st.replay) st.targetYear = null;
+    if (st.replay && st.year >= Y1 - 1) st.year = Y0;
+    replayBtn.textContent = st.replay ? "■ 停止回放" : "▶ 回放 1749 年";
+    replayBtn.classList.toggle("on", st.replay);
+  };
+  window.__chronoTour = function (year) { st.replay = false; replayBtn.textContent = "▶ 回放 1749 年"; replayBtn.classList.remove("on"); st.targetYear = year; };
+  window.__chronoFocusTerm = function (i) { st.focus = i; st.focusUntil = performance.now() + 8000; };
+
+  function geom() { var m = Math.min(st.w, st.h); return { cx: st.w / 2, cy: st.h / 2, rg: m * 0.15, r1: m * 0.285, r2: m * 0.395, band: 26 }; }
+  function termPos(i) {
+    var g = geom(), a = (i / 24 - st.ring) * 2 * Math.PI - Math.PI / 2;
+    return { x: g.cx + g.r1 * Math.cos(a), y: g.cy + g.r1 * Math.sin(a) };
+  }
+  function calPos(c) {
+    var g = geom(), a = ((c.year - st.year) / SPAN) * 2 * Math.PI - Math.PI / 2;
+    return { x: g.cx + (g.r2 + g.band + 9) * Math.cos(a), y: g.cy + (g.r2 + g.band + 9) * Math.sin(a) };
+  }
+  function hitCal(e) {
+    var r = cv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+    for (var i = 0; i < cal.length; i++) { var p = calPos(cal[i]);
+      if ((p.x - px) * (p.x - px) + (p.y - py) * (p.y - py) < 11 * 11) return i; }
+    return -1;
+  }
+  function hitTerm(e) {
+    var r = cv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+    for (var i = 0; i < 24; i++) { var p = termPos(i);
+      if ((p.x - px) * (p.x - px) + (p.y - py) * (p.y - py) < 16 * 16) { st.focus = i; st.focusUntil = performance.now() + 8000; return; } }
+  }
+  cv.addEventListener("pointerdown", function (e) {
+    st.drag = { x: e.clientX, moved: 0 };
+    try { cv.setPointerCapture(e.pointerId); } catch (err) { }
+  });
+  cv.addEventListener("pointermove", function (e) {
+    if (st.drag) {
+      var dx = e.clientX - st.drag.x; st.drag.moved += Math.abs(dx);
+      st.spin += dx * 0.5; st.drag.x = e.clientX;
+    }
+    var g = geom(), r = cv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+    var rr = Math.sqrt((px - g.cx) * (px - g.cx) + (py - g.cy) * (py - g.cy));
+    var k = null;
+    if (rr >= g.r2 && rr <= g.r2 + g.band) {
+      var a = Math.atan2(py - g.cy, px - g.cx);
+      var frac = ((a + Math.PI / 2) / (2 * Math.PI) + (st.year - Y0) / SPAN) % 1; if (frac < 0) frac += 1;
+      var y = Y0 + frac * SPAN;
+      for (var i = 0; i < D.dynasties.length; i++) { var d = D.dynasties[i]; if (y >= d.from && y < d.to) { k = i; break; } }
+    }
+    st.hoverDyn = k;
+    if (k == null) dynTip.style.display = "none";
+    else {
+      var dd = D.dynasties[k], names = GROUP_DY[dd.name] || [];
+      var cals = cal.filter(function (c) { return names.indexOf(c.dynasty) >= 0; });
+      dynTip.innerHTML = "<span class='t'>" + dd.name + "</span>　" + fmtYear(dd.from) + "—" + dd.to + " 年<br>" +
+        "诸史志收录改历约 <b class='c'>" + GROUP_REF[dd.name] + "</b> 次<br>" +
+        (cals.length ? "本库历法：" + cals.map(function (c) { return c.name + "（" + fmtYear(c.year) + "）"; }).join(" · ") + "<br>" : "") +
+        "<span style='color:" + DIM + "'>" + (DYN_NOTE[dd.name] || "") + "</span>";
+      dynTip.style.display = "block";
+      var tw = dynTip.offsetWidth, th = dynTip.offsetHeight;
+      dynTip.style.left = Math.min(Math.max(6, px + 18), st.w - tw - 8) + "px";
+      dynTip.style.top = Math.min(Math.max(6, py - th / 2), st.h - th - 6) + "px";
+    }
+    var ht = null;
+    if (rr < g.r2) {
+      for (var ti = 0; ti < 24; ti++) { var tp = termPos(ti);
+        if ((tp.x - px) * (tp.x - px) + (tp.y - py) * (tp.y - py) < 15 * 15) { ht = ti; break; } }
+    }
+    if (ht !== st.hoverTerm) { st.hoverTerm = ht; if (ht != null) setTermInfo(ht); }
+    cv.style.cursor = st.drag ? "grabbing" : (ht != null || k != null || hitCal(e) >= 0) ? "pointer" : "grab";
+  });
+  cv.addEventListener("pointerleave", function () { st.hoverDyn = null; st.hoverTerm = null; st.drag = null; dynTip.style.display = "none"; });
+  cv.addEventListener("pointerup", function (e) {
+    if (st.drag && st.drag.moved < 5) { var i = hitCal(e); if (i >= 0) selectCal(i); else hitTerm(e); }
+    st.drag = null;
+  });
+  cv.addEventListener("dblclick", function (e) {
+    var i = hitCal(e);
+    if (i >= 0) location.href = "accuracy.html#cal=" + encodeURIComponent(cal[i].name);
+  });
+
+  function curTerm() {
+    if (st.focus != null) return st.focus;
+    return Math.floor((((st.ring % 1) + 1) % 1) * 24 + 0.5) % 24;
+  }
+  function decOf(i) { var lam = (315 + i * 15) % 360; return 23.44 * Math.sin(lam * Math.PI / 180); }
+  function fmtY2(y) { y = Math.round(y); return y < 0 ? "前 " + (-y) + " 年" : "公元 " + y + " 年"; }
+  function dynOf(y) { for (var i = 0; i < D.dynasties.length; i++) { var d = D.dynasties[i]; if (y >= d.from && y < d.to) return d.name; } return "明"; }
+  function calOf(y) { var c = null; cal.forEach(function (k) { if (k.year <= y) c = k; }); return c; }
+  function hexA(h, a) { return "rgba(" + parseInt(h.slice(1, 3), 16) + "," + parseInt(h.slice(3, 5), 16) + "," + parseInt(h.slice(5, 7), 16) + "," + a + ")"; }
+
+  function refresh() {
+    var i = curTerm(), s = ST[i], c = calOf(st.year);
+    yearTag.textContent = fmtY2(st.year) + " · " + dynOf(st.year);
+    termTag.textContent = "当前节气：" + s.n;
+    var e = c ? (c.yearLen - D.MODERN_YEAR) * 24 * 60 : 0;
+    mini.innerHTML = "节气直射 " + Math.abs(decOf(i)).toFixed(1) + "°" + (decOf(i) >= 0 ? "N" : "S") +
+      " ｜ 现行历法 <b>" + (c ? c.name : "颁历之前") + "</b>" +
+      (c ? " ｜ 年实差 <b>" + (e >= 0 ? "+" : "") + e.toFixed(1) + " 分</b>" : "");
+  }
+
+  /* ---- 地球（正交投影线框，地轴作圭表之"表杆"） ---- */
+  function proj(la, lo, R) {
+    var x = Math.cos(la) * Math.sin(lo), y = Math.sin(la), z = Math.cos(la) * Math.cos(lo);
+    var y2 = y * Math.cos(V) - z * Math.sin(V), z2 = y * Math.sin(V) + z * Math.cos(V);
+    return { x: R * x, y: -R * y2, z: z2 };
+  }
+  function drawGlobe(g) {
+    var R = g.rg, lon0 = st.spin * Math.PI / 180;
+    ctx.save(); ctx.translate(g.cx, g.cy); ctx.rotate(-23.4 * Math.PI / 180);
+    var grd = ctx.createRadialGradient(-R * .35, -R * .35, R * .2, 0, 0, R);
+    grd.addColorStop(0, "rgba(70,184,162,.10)"); grd.addColorStop(1, "rgba(10,14,20,.04)");
+    ctx.beginPath(); ctx.arc(0, 0, R, 0, 7); ctx.fillStyle = grd; ctx.fill();
+    ctx.strokeStyle = "rgba(212,169,79,.45)"; ctx.lineWidth = 1; ctx.stroke();
+    function para(lat, color, dash, lw) {
+      ctx.strokeStyle = color; ctx.lineWidth = lw || 1; ctx.setLineDash(dash ? [4, 4] : []);
+      for (var d = 0; d < 360; d += 6) {
+        var p1 = proj(lat, lon0 + d * Math.PI / 180, R), p2 = proj(lat, lon0 + (d + 6) * Math.PI / 180, R);
+        ctx.globalAlpha = (p1.z + p2.z) / 2 > 0 ? 1 : .28;
+        ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+      }
+      ctx.globalAlpha = 1; ctx.setLineDash([]);
+    }
+    function merid(lo) {
+      for (var d = -90; d < 90; d += 6) {
+        var p1 = proj(d * Math.PI / 180, lo, R), p2 = proj((d + 6) * Math.PI / 180, lo, R);
+        ctx.globalAlpha = (p1.z + p2.z) / 2 > 0 ? .5 : .14;
+        ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+    ctx.strokeStyle = "rgba(230,221,200,.3)";
+    [-60, -40, -20, 20, 40, 60].forEach(function (la) { para(la * Math.PI / 180, "rgba(230,221,200,.3)"); });
+    for (var k = 0; k < 12; k++) { ctx.strokeStyle = "rgba(230,221,200,.3)"; merid(lon0 + k * Math.PI / 6); }
+    para(0, "rgba(212,169,79,.6)");
+    para(23.44 * Math.PI / 180, "rgba(70,184,162,.55)", true);
+    para(-23.44 * Math.PI / 180, "rgba(70,184,162,.55)", true);
+    /* 表杆（古制圭表之"表"，艺术化代指地轴） */
+    var pole = R * 1.26;
+    var pg = ctx.createLinearGradient(0, -pole, 0, pole);
+    pg.addColorStop(0, "rgba(212,169,79,.95)"); pg.addColorStop(.5, "rgba(150,113,45,.8)"); pg.addColorStop(1, "rgba(90,68,28,.7)");
+    ctx.beginPath(); ctx.moveTo(-2.4, -pole); ctx.lineTo(2.4, -pole); ctx.lineTo(1.5, pole); ctx.lineTo(-1.5, pole); ctx.closePath();
+    ctx.fillStyle = pg; ctx.fill();
+    ctx.strokeStyle = "rgba(245,210,128,.35)"; ctx.lineWidth = .8; ctx.stroke();
+    ctx.strokeStyle = "rgba(14,20,27,.6)";
+    for (var t = -2; t <= 2; t++) { var ty = t * R * 0.42; ctx.beginPath(); ctx.moveTo(-2.1, ty); ctx.lineTo(2.1, ty); ctx.stroke(); }
+    ctx.fillStyle = "#f5d280"; ctx.beginPath(); ctx.arc(0, -pole, 3.4, 0, 7); ctx.fill();
+    ctx.strokeStyle = "rgba(212,169,79,.5)"; ctx.beginPath(); ctx.ellipse(0, pole, 15, 4.5, 0, 0, 7); ctx.stroke();
+    ctx.strokeStyle = "rgba(212,169,79,.3)";
+    [-10, -5, 5, 10].forEach(function (tx) { ctx.beginPath(); ctx.moveTo(tx, pole - 2); ctx.lineTo(tx, pole + 2); ctx.stroke(); });
+    var sp = proj(decOf(curTerm()) * Math.PI / 180, Math.PI / 2, R);
+    ctx.beginPath(); ctx.arc(sp.x, sp.y, 4, 0, 7);
+    ctx.fillStyle = "#f5d280"; ctx.shadowColor = GOLD; ctx.shadowBlur = 14; ctx.fill(); ctx.shadowBlur = 0;
+    ctx.restore();
+  }
+
+  /* ---- 内环：24 节气 ---- */
+  function drawTerms(g) {
+    ctx.strokeStyle = "rgba(212,169,79,.18)"; ctx.setLineDash([3, 5]);
+    ctx.beginPath(); ctx.arc(g.cx, g.cy, g.r1, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+    var ti = curTerm();
+    for (var i = 0; i < 24; i++) {
+      var a = (i / 24 - st.ring) * 2 * Math.PI - Math.PI / 2;
+      var x = g.cx + g.r1 * Math.cos(a), y = g.cy + g.r1 * Math.sin(a), cur = i === ti, hv = i === st.hoverTerm;
+      ctx.beginPath(); ctx.arc(x, y, cur ? 5.5 : (hv ? 5 : 3), 0, 7);
+      ctx.fillStyle = cur || hv ? "#f5d280" : CAT_COLOR[ST[i].c]; ctx.globalAlpha = cur || hv ? 1 : .85;
+      if (cur || hv) { ctx.shadowColor = GOLD; ctx.shadowBlur = 14; }
+      ctx.fill(); ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+      var lr = g.r1 + 17;
+      ctx.fillStyle = cur ? "#f5d280" : (hv ? "#ffffff" : "rgba(230,221,200,.72)");
+      ctx.font = (cur ? "600 13px " : (hv ? "600 13px " : "12px ")) + "'Noto Serif SC',serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(ST[i].n, g.cx + lr * Math.cos(a), g.cy + lr * Math.sin(a));
+    }
+  }
+
+  /* ---- 外环：朝代带（加粗，悬停高亮） + 颁历菱形 ---- */
+  function drawDyn(g) {
+    var r0 = g.r2, r1 = g.r2 + g.band;
+    function ang(y) { return ((y - st.year) / SPAN) * 2 * Math.PI - Math.PI / 2; }
+    D.dynasties.forEach(function (d, k) {
+      var a0 = ang(d.from), a1 = ang(d.to);
+      if (a1 - a0 > 2 * Math.PI) a1 = a0 + 2 * Math.PI;
+      var col = DYN_COLOR[k % DYN_COLOR.length], hov = st.hoverDyn === k, any = st.hoverDyn != null;
+      ctx.beginPath(); ctx.arc(g.cx, g.cy, r1, a0, a1); ctx.arc(g.cx, g.cy, r0, a1, a0, true); ctx.closePath();
+      ctx.fillStyle = hexA(col, hov ? .5 : (any ? .08 : .22)); ctx.fill();
+      ctx.strokeStyle = hexA(col, hov ? 1 : (any ? .25 : .55)); ctx.lineWidth = hov ? 2 : 1; ctx.stroke();
+      var am = (a0 + a1) / 2, lm = (r0 + r1) / 2;
+      ctx.save();
+      ctx.translate(g.cx + lm * Math.cos(am), g.cy + lm * Math.sin(am));
+      var rot = am + Math.PI / 2; if (Math.sin(am) > 0) rot = am - Math.PI / 2;
+      ctx.rotate(rot);
+      ctx.fillStyle = hov ? "#fff" : col; ctx.font = (hov ? "600 14px " : "13px ") + "'Noto Serif SC',serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(d.name, 0, 0); ctx.restore();
+      ctx.lineWidth = 1;
+    });
+    cal.forEach(function (c) {
+      var a = ang(c.year), x = g.cx + (r1 + 9) * Math.cos(a), y = g.cy + (r1 + 9) * Math.sin(a);
+      var near = Math.abs(((c.year - st.year) / SPAN) * 2 * Math.PI) < 0.05;
+      ctx.save(); ctx.translate(x, y); ctx.rotate(Math.PI / 4);
+      ctx.fillStyle = near ? "#f5d280" : "rgba(212,169,79,.6)";
+      if (near) { ctx.shadowColor = GOLD; ctx.shadowBlur = 12; }
+      var s = near ? 7 : 4.5; ctx.fillRect(-s / 2, -s / 2, s, s); ctx.restore(); ctx.shadowBlur = 0;
+      if (near) {
+        ctx.fillStyle = "#f5d280"; ctx.font = "600 13px 'Noto Serif SC',serif"; ctx.textAlign = "center";
+        ctx.fillText(c.name + " 颁行", g.cx, g.cy - r1 - 30);
+      }
+    });
+  }
+
+  function drawPointer(g) {
+    var x = g.cx, y = g.cy - g.r2 - g.band - 34;
+    ctx.beginPath(); ctx.moveTo(x, y + 12); ctx.lineTo(x - 6, y); ctx.lineTo(x + 6, y); ctx.closePath();
+    ctx.fillStyle = GOLD; ctx.fill();
+    ctx.strokeStyle = "rgba(212,169,79,.22)"; ctx.setLineDash([2, 4]);
+    ctx.beginPath(); ctx.moveTo(x, y + 12); ctx.lineTo(x, g.cy - g.r2 - g.band - 16); ctx.stroke(); ctx.setLineDash([]);
+  }
+
+  function draw() {
+    var g = geom();
+    ctx.clearRect(0, 0, st.w, st.h);
+    drawDyn(g); drawTerms(g); drawGlobe(g); drawPointer(g);
+  }
+
+  var last = performance.now(), acc = 1;
+  function tick(now) {
+    var dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (st.targetYear != null) {
+      var d = st.targetYear - st.year;
+      if (Math.abs(d) < 0.6) { st.year = st.targetYear; st.targetYear = null; }
+      else st.year += d * Math.min(1, dt * 2.4);
+    }
+    if (st.focus != null && now > st.focusUntil) st.focus = null;
+    if (st.focus != null) {
+      var p = st.focus / 24, cur = st.ring - Math.floor(st.ring), dl = ((p - cur) % 1 + 1) % 1;
+      if (dl > 0.5) dl -= 1;
+      st.ring += dl * 0.12;
+    } else {
+      st.ring += (st.replay ? 0.25 : 1 / 24) * dt;
+      if (!st.replay && st.targetYear == null) st.year += dt / 24;
+    }
+    if (st.replay) {
+      st.year += SPAN / 48 * dt;
+      if (st.year >= Y1) { st.year = Y1; replayBtn.onclick(); }
+    }
+    st.spin += 12 * dt;
+    draw();
+    acc += dt; if (acc > 0.25) { acc = 0; refresh(); }
+    requestAnimationFrame(tick);
+  }
+  refresh();
+  requestAnimationFrame(tick);
+})();
+
+/* ================= 跨图联动 ================= */
+var selIdx = -1, tourTimer = null;
+var DY2REF = { "西汉": "两汉", "东汉": "两汉", "南朝": "魏晋南北朝", "隋": "隋", "唐初": "唐", "唐": "唐", "金": "五代两宋", "元": "元" };
+var rankChart = null;
+function highlightRank(c) {
+  if (!rankChart) return;
+  var rc = D.threads.reformCount, target = DY2REF[c.dynasty];
+  var names = rc.map(function (d) { return d.dynasty; });
+  var i = names.indexOf(target);
+  rankChart.dispatchAction({ type: "downplay", seriesIndex: 0 });
+  if (i >= 0) rankChart.dispatchAction({ type: "highlight", seriesIndex: 0, dataIndex: i });
+}
+function selectCal(i) {
+  if (i < 0 || i >= cal.length) return;
+  selIdx = i;
+  var c = cal[i];
+  window.__chronoTour(c.year);
+  var em = (D.errPerYear(c.yearLen) * 24 * 60).toFixed(1);
+  document.getElementById("selBar").innerHTML =
+    "<b style='color:" + GOLD + "'>" + c.name + "</b>·" + c.dynasty +
+    "<span>颁行 公元" + fmtYear(c.year) + " 年</span>" +
+    "<span>编订 " + c.author + "</span>" +
+    "<span>回归年 " + c.yearLen.toFixed(4) + " 日</span>" +
+    "<span style='color:" + (Math.abs(em) < 1 ? CYAN : RED) + "'>年实差 " + em + " 分</span>" +
+    "<a class='go' href='accuracy.html#cal=" + encodeURIComponent(c.name) + "'>精度详情 →</a>";
+  highlightRank(c);
+}
+
+var tourBtn = document.getElementById("tourBtn");
+tourBtn.onclick = function () {
+  if (tourTimer) { clearInterval(tourTimer); tourTimer = null; tourBtn.innerHTML = "▶ 展厅导览"; tourBtn.style.background = "transparent"; tourBtn.style.color = GOLD; return; }
+  tourBtn.innerHTML = "■ 停止导览"; tourBtn.style.background = "rgba(212,169,79,.15)";
+  var i = selIdx < 0 ? 0 : (selIdx + 1) % cal.length;
+  selectCal(i);
+  tourTimer = setInterval(function () { i = (i + 1) % cal.length; selectCal(i); }, 4000);
+};
+
+/* ================= 左：历代修历排行（条形） ================= */
+(function () {
+  var rc = D.threads.reformCount.slice().sort(function (a, b) { return a.n - b.n; });
+  rankChart = echarts.init(document.getElementById("cRank"));
+  rankChart.setOption({
+    tooltip: Object.assign({ formatter: function (p) { return p.name + "：诸史律历志收录改历约 <b>" + p.value + "</b> 次"; } }, TIP),
+    grid: { left: 8, right: 40, top: 8, bottom: 4, containLabel: true },
+    xAxis: Object.assign({ type: "value", show: false }, AXIS),
+    yAxis: Object.assign({ type: "category", data: rc.map(function (d) { return d.dynasty; }),
+      axisLabel: { color: "#e6ddc8", fontSize: 12, interval: 0 } }, { axisLine: { lineStyle: { color: "rgba(212,169,79,.4)" } }, axisTick: { show: false } }),
+    series: [{ type: "bar", barWidth: "52%", data: rc.map(function (d) { return d.n; }),
+      itemStyle: { borderRadius: [0, 4, 4, 0], color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [{ offset: 0, color: "rgba(212,169,79,.18)" }, { offset: 1, color: GOLD }]) },
+      emphasis: { itemStyle: { color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [{ offset: 0, color: "rgba(245,210,128,.4)" }, { offset: 1, color: "#f5d280" }]) } },
+      label: { show: true, position: "right", color: GOLD, fontSize: 12, formatter: "{c} 次" },
+      animationDelay: function (i) { return i * 110; } }]
+  });
+  rankChart.on("click", function (p) {
+    var m = { "两汉": -104, "魏晋南北朝": 220, "隋": 581, "唐": 618, "五代两宋": 960, "辽金": 1115, "元": 1271, "明": 1368 };
+    var y = m[p.name];
+    if (y != null) { selIdx = -1; window.__chronoTour(y); }
+  });
+})();
+
+/* ================= 底部通栏：方法演化河流图（统一年份网格重采样 + 事件钉 + 电影化叠加） ================= */
+var R0 = -150, R1 = 1650, RSTEP = 25;
+var EV = [
+  { y: -104, t: "太初历 · 二十四节气入历" },
+  { y: 462, t: "大明历 · 岁差入历" },
+  { y: 729, t: "大衍历 · 不等间距内插" },
+  { y: 1281, t: "授时历 · 高表测影" }
+];
+var KNOTS = [-150, -104, 85, 206, 462, 510, 608, 619, 729, 822, 960, 1192, 1281, 1368, 1600, 1650];
+function riverGrid() {
+  var set = {}, out = [];
+  for (var y = R0; y <= R1; y += RSTEP) set[y] = 1;
+  KNOTS.forEach(function (k) { set[k] = 1; });
+  for (var k in set) out.push(+k);
+  return out.sort(function (a, b) { return a - b; });
+}
+/* 每条流补齐首尾：未出现前为 0（从虚无中长出），式微后 80 年内归零，主流延续则保持 */
+function riverPad(pts) {
+  var p = pts.slice().sort(function (a, b) { return a[0] - b[0]; });
+  if (p[0][0] > R0) p.unshift([Math.max(R0, p[0][0] - 70), 0]);
+  var last = p[p.length - 1];
+  if (last[0] < R1) {
+    if (last[1] < 2) p.push([Math.min(R1, last[0] + 80), 0]);
+    p.push([R1, p[p.length - 1][1]]);
+  }
+  return p;
+}
+function riverAt(p, y) {
+  if (y <= p[0][0]) return p[0][1];
+  for (var i = 1; i < p.length; i++) {
+    if (y <= p[i][0]) {
+      var a = p[i - 1], b = p[i], t = (y - a[0]) / (b[0] - a[0]);
+      t = t * t * (3 - 2 * t);
+      return +(a[1] + (b[1] - a[1]) * t).toFixed(3);
+    }
+  }
+  return p[p.length - 1][1];
+}
+var GRID = riverGrid(), riverData = [];
+D.methods.forEach(function (m) {
+  var p = riverPad(m[1]);
+  GRID.forEach(function (y) { riverData.push([y, riverAt(p, y), m[0]]); });
+});
+function dynOf(y) {
+  var d = D.dynasties.filter(function (x) { return y >= x.from && y < x.to; })[0];
+  return d ? d.name : "";
+}
+var riverChart = echarts.init(document.getElementById("cRiver"));
+riverChart.setOption({
+  tooltip: Object.assign({ trigger: "axis", axisPointer: { type: "line", lineStyle: { color: "rgba(212,169,79,.55)" } },
+    formatter: function (ps) {
+      var y = ps[0].data[0];
+      var s = "<b style='color:" + GOLD + "'>公元 " + (y < 0 ? "前" + -y : y) + " 年前后</b>" +
+        (dynOf(y) ? " · " + dynOf(y) : "") + "<br>";
+      ps.filter(function (p) { return p.data[1] >= 0.5; })
+        .sort(function (a, b) { return b.data[1] - a.data[1]; })
+        .forEach(function (p) { s += p.marker + p.data[2] + "：" + (Math.round(p.data[1] * 10) / 10) + "<br>"; });
+      return s;
+    } }, TIP),
+  legend: { top: 0, right: 6, textStyle: { color: DIM, fontSize: 11 }, itemWidth: 12, itemHeight: 8,
+    data: D.methods.map(function (m) { return m[0]; }) },
+  singleAxis: { type: "value", min: R0, max: R1, top: 26, left: 34, right: 28, bottom: 2, axisTick: { show: false },
+    axisLabel: { color: DIM, fontSize: 10, formatter: function (v) { return v < 0 ? "前" + (-v) : v; } },
+    axisLine: { lineStyle: { color: "rgba(212,169,79,.35)" } }, splitLine: { show: false }, splitNumber: 6 },
+  series: [{ type: "themeRiver", data: riverData, layerPadding: 1,
+    label: { show: false },
+    emphasis: { itemStyle: { shadowBlur: 14, shadowColor: "rgba(212,169,79,.55)" },
+      label: { show: true, fontSize: 12, color: "#fdf6e4" } },
+    itemStyle: { borderWidth: 1, borderColor: "rgba(10,15,21,.62)", opacity: .93 },
+    color: [GOLD, CYAN, "#c9553f", "#8fb0e8", "#c39ad8"] }]
+});
+function placeRiverMarks() {
+  var box = document.getElementById("riverMarks");
+  box.innerHTML = "";
+  function px(y) {
+    var v = riverChart.convertToPixel({ singleAxisIndex: 0 }, y);
+    return (v && v.length) ? v[0] : v;
+  }
+  D.dynasties.forEach(function (d) {
+    var x = px((d.from + d.to) / 2);
+    if (x == null || isNaN(x)) return;
+    var el = document.createElement("div");
+    el.className = "dyn"; el.style.left = x + "px"; el.innerHTML = d.name;
+    box.appendChild(el);
+  });
+  EV.forEach(function (e, i) {
+    var x = px(e.y);
+    if (x == null || isNaN(x)) return;
+    var el = document.createElement("div");
+    el.className = "ev" + (i === EV.length - 1 ? " r" : "");
+    el.style.left = x + "px"; el.innerHTML = "<i>" + e.t + "</i>";
+    box.appendChild(el);
+  });
+}
+placeRiverMarks();
+/* 入场自左向右揭示；?shot=1 时跳过，保证截图与录屏取到终态 */
+if (!/[?&]shot=1/.test(location.search)) {
+  var rw = document.querySelector(".river-wrap");
+  rw.classList.add("wiping");
+  requestAnimationFrame(function () { requestAnimationFrame(function () { rw.classList.remove("wiping"); }); });
+}
+
+/* ================= 右：主题词云 ================= */
+var degW = {};
+D.links.forEach(function (l) { degW[l.source] = (degW[l.source] || 0) + 1; degW[l.target] = (degW[l.target] || 0) + 1; });
+var GROUP_COLOR = { "历法": GOLD, "人物": CYAN, "方法": RED, "节气": "#7f9bd6", "史志": DIM, "概念": "#b58fc6" };
+var GROUP_LINK = {
+  "历法": function (n) { return "accuracy.html#cal=" + encodeURIComponent(n); },
+  "节气": function () { return "evolution.html"; }, "人物": function () { return "network.html"; },
+  "方法": function () { return "network.html"; }, "史志": function () { return "network.html"; },
+  "概念": function () { return "evolution.html"; }
+};
+var words = [];
+D.calendars.forEach(function (c) { if (!c.compare) words.push({ name: c.name, value: 40 + (degW[c.name] || 1) * 9, g: "历法" }); });
+D.nodes.forEach(function (n) {
+  if (n.type === "人物") words.push({ name: n.id, value: 20 + (degW[n.id] || 1) * 7, g: "人物" });
+  if (n.type === "方法") words.push({ name: n.id, value: 30, g: "方法" });
+});
+["立春", "春分", "立夏", "夏至", "立秋", "秋分", "立冬", "冬至", "大暑", "大寒", "芒种", "雨水"].forEach(function (s) { words.push({ name: s, value: 17, g: "节气" }); });
+["《汉书·律历志》", "《晋书·律历志》", "《宋书·历志》", "《隋书·律历志》", "《新唐书·历志》", "《金史·历志》", "《元史·历志》"].forEach(function (s) { words.push({ name: s, value: 23, g: "史志" }); });
+["圭表", "黄道", "回归年", "敬授民时", "定气", "平气"].forEach(function (s) { words.push({ name: s, value: 19, g: "概念" }); });
+var cCloud = echarts.init(document.getElementById("cCloud"));
+cCloud.setOption({
+  tooltip: Object.assign({ formatter: function (p) { return "<b style='color:" + GROUP_COLOR[p.data.g] + "'>" + p.name + "</b>（" + p.data.g + "）<br>关联权重 " + p.value + " · 单击进入相关页"; } }, TIP),
+  series: [{ type: "wordCloud", shape: "circle", left: "center", top: "center", width: "98%", height: "96%",
+    sizeRange: [11, 34], rotationRange: [0, 0], gridSize: 6, drawOutOfBound: false,
+    textStyle: { color: function (p) { return GROUP_COLOR[p.data.g]; } },
+    emphasis: { textStyle: { shadowBlur: 10, shadowColor: "rgba(212,169,79,.7)" } },
+    data: words }]
+});
+cCloud.on("click", function (p) { if (p.data && p.data.g) location.href = GROUP_LINK[p.data.g](p.data.name); });
+
+/* ================= 古风背景音乐按钮（默认关闭，点击播放/暂停；进页面淡入一次提示） ================= */
+(function () {
+  var btn = document.getElementById("musicBtn"), audio = document.getElementById("bgm"), hint = document.getElementById("musicHint"), on = false;
+  function hideHint() { if (hint) hint.classList.remove("show"); }
+  if (hint) {
+    setTimeout(function () { hint.classList.add("show"); }, 1600);
+    setTimeout(hideHint, 8200);
+  }
+  btn.onclick = function () {
+    hideHint();
+    if (!audio) return;
+    audio.muted = false; audio.volume = 1;
+    if (on) {
+      audio.pause(); on = false;
+      btn.classList.remove("on"); btn.querySelector(".note").textContent = "♪";
+      btn.title = "古风背景音乐（点击播放 / 暂停）"; return;
+    }
+    var pr = audio.play();
+    if (pr && pr.then) pr.then(function () {
+      on = true; btn.classList.add("on"); btn.querySelector(".note").textContent = "♫";
+      btn.title = "点击暂停背景音乐";
+    }).catch(function (e) {
+      btn.title = "未能播放（" + (e && e.name ? e.name : "error") + "）：请用 Chrome/Edge 打开，并确认 assets/audio/bgm.mp3 存在";
+    });
+    else { on = true; btn.classList.add("on"); btn.querySelector(".note").textContent = "♫"; }
+  };
+})();
+
+window.addEventListener("resize", function () {
+  ["cRank", "cRiver", "cCloud"].forEach(function (id) { echarts.getInstanceByDom(document.getElementById(id)).resize(); });
+  placeRiverMarks();
+});
+</script>
+</body>
+</html>

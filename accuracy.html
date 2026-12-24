@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>G05 · 精度演化之路 —— 回归年与节气推算</title>
+<link rel="stylesheet" href="assets/css/common.css">
+<style>
+  .ms { position: relative; flex: 1; min-height: 0; }
+  .ms-slide { position: absolute; left: 0; right: 0; top: 0; bottom: 18px; opacity: 0;
+    transition: opacity .7s ease; pointer-events: none; }
+  .ms-slide.on { opacity: 1; pointer-events: auto; }
+  .ms-cut .ms-slide { transition: none; }
+  .ms-img { position: relative; height: 54%; border: 1px solid rgba(212,169,79,.28);
+    background: #0b1016 center/cover no-repeat; box-shadow: inset 0 0 44px rgba(0,0,0,.6); overflow: hidden; }
+  .ms-img svg { display: block; width: 100%; height: 100%; }
+  .ms-img .cap { position: absolute; right: 4px; bottom: 3px; font-size: 9.5px; letter-spacing: 1px;
+    color: rgba(236,228,208,.72); background: rgba(10,15,21,.66); padding: 1px 5px; }
+  .ms-txt { padding: 9px 2px 0; }
+  .ms-txt em { display: block; font-style: normal; font-size: 15.5px; color: var(--gold); letter-spacing: 1.5px; }
+  .ms-txt i { display: block; font-style: normal; margin-top: 5px; font-size: 12.5px; line-height: 1.8; color: var(--text-dim); }
+  .ms-txt i b { color: var(--cyan); font-weight: 600; }
+  .ms-dots { position: absolute; left: 0; right: 0; bottom: 1px; display: flex; gap: 7px; justify-content: center; }
+  .ms-dots i { width: 16px; height: 3px; background: rgba(212,169,79,.25); cursor: pointer; transition: all .3s; }
+  .ms-dots i.on { background: var(--gold); box-shadow: 0 0 8px rgba(212,169,79,.6); }
+</style>
+</head>
+<body>
+<div class="header">
+  <span class="sub">子页面 1 / 分主题</span>
+  <h1>精度演化之路 · 从太初历到授时历</h1>
+  <div class="nav">
+    <a href="index.html">历法总览</a>
+    <a href="evolution.html">演变科普</a>
+    <a class="active" href="accuracy.html">精度演化</a>
+    <a href="network.html">传承网络</a>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="col col-l" style="width:26%">
+    <div class="panel" style="flex:1"><span class="c3"></span>
+      <h3>历法多维画像<small>点击下方按钮切换对比对象（最多 3 部）</small></h3>
+      <div class="btns" id="radarBtns"></div>
+      <div id="cRadar" class="chart"></div>
+    </div>
+  </div>
+
+  <div class="col col-c" style="width:46%">
+    <div class="panel" style="flex:1"><span class="c3"></span>
+      <h3>回归年常数 · 一千四百年的逼近<small>每点为一部历法所取的回归年长度 · 朱横线为现代测定值 · 空心点＝史志约计 · 单击点看档案</small></h3>
+      <div id="cConv" class="chart"></div>
+    </div>
+  </div>
+
+  <div class="col col-r" style="width:28%">
+    <div class="panel"><span class="c3"></span>
+      <h3>选中历法档案</h3>
+      <div class="info-card" id="detail"></div>
+    </div>
+    <div class="panel"><span class="c3"></span>
+      <h3>里程碑结论<small>每 7 秒自动切换 · 悬停暂停 · 单击圆点跳转</small></h3>
+      <div class="ms" id="msBox">
+        <div class="ms-slide on">
+          <div class="ms-img" style="background-image:url('assets/img/farm.jpg')"><span class="cap">农耕授时 · 示意图</span></div>
+          <div class="ms-txt"><em>前 104 · 太初历</em><i>二十四节气<b>首次正式入历</b>，历法开始为农时定序</i></div>
+        </div>
+        <div class="ms-slide">
+          <div class="ms-img" style="background-image:url('assets/img/starmap.jpg')"><span class="cap">南宋苏州石刻天文图</span></div>
+          <div class="ms-txt"><em>462 · 皇极历</em><i><b>岁差入历</b>，回归年实差缩至约 0.9 分</i></div>
+        </div>
+        <div class="ms-slide">
+          <div class="ms-img">
+            <svg viewBox="0 0 220 120">
+              <line x1="16" y1="104" x2="206" y2="104" stroke="rgba(212,169,79,.35)"/>
+              <line x1="16" y1="104" x2="16" y2="12" stroke="rgba(212,169,79,.35)"/>
+              <line x1="16" y1="104" x2="206" y2="14" stroke="rgba(140,150,165,.55)" stroke-dasharray="5 4"/>
+              <path d="M16,104 C70,52 140,26 206,14" fill="none" stroke="#d4a94f" stroke-width="1.8"/>
+              <polyline points="16,104 107,44 206,14" fill="none" stroke="#46b8a2" stroke-width="1.2"/>
+              <circle cx="107" cy="44" r="2.8" fill="#46b8a2"/>
+              <circle cx="107" cy="61" r="3" fill="#c9553f"/>
+              <text x="113" y="66" fill="#c9553f" font-size="9">以弦代弧</text>
+              <text x="24" y="26" fill="rgba(236,228,208,.8)" font-size="9">日行实迹 · 视行不等速</text>
+              <text x="92" y="116" fill="rgba(140,150,165,.85)" font-size="8.5">冬至 → 春分 → 夏至</text>
+            </svg>
+            <span class="cap">线描示意</span>
+          </div>
+          <div class="ms-txt"><em>729 · 大衍历</em><i>以<b>不等间距内插</b>推节气视行，不再以弦代弧</i></div>
+        </div>
+        <div class="ms-slide">
+          <div class="ms-img">
+            <svg viewBox="0 0 220 120">
+              <line x1="10" y1="100" x2="210" y2="100" stroke="rgba(212,169,79,.35)"/>
+              <rect x="68" y="16" width="5" height="84" fill="#d4a94f"/>
+              <line x1="54" y1="16" x2="88" y2="16" stroke="#f5d280" stroke-width="3"/>
+              <line x1="12" y1="4" x2="70" y2="16" stroke="rgba(245,210,128,.5)" stroke-dasharray="3 3"/>
+              <line x1="88" y1="16" x2="152" y2="100" stroke="rgba(245,210,128,.35)" stroke-dasharray="3 3"/>
+              <rect x="73" y="96" width="78" height="4" fill="rgba(70,184,162,.3)"/>
+              <rect x="124" y="87" width="17" height="8" fill="rgba(70,184,162,.6)"/>
+              <circle cx="132" cy="91" r="1.7" fill="#fdf6e4"/>
+              <text x="14" y="26" fill="rgba(236,228,208,.8)" font-size="9">高表四十尺 · 景符取日心</text>
+              <text x="60" y="114" fill="rgba(140,150,165,.85)" font-size="8.5">表</text>
+              <text x="112" y="82" fill="#46b8a2" font-size="8.5">景符</text>
+              <text x="156" y="114" fill="rgba(140,150,165,.85)" font-size="8.5">圭面量影</text>
+            </svg>
+            <span class="cap">线描示意</span>
+          </div>
+          <div class="ms-txt"><em>1281 · 授时历</em><i>定回归年 <b>365.2425</b> 日，早格里高利历 <b>301 年</b></i></div>
+        </div>
+        <div class="ms-dots" id="msDots"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="footnote">年实差 = 历法回归年 − 现代回归年（365.24219 日），正值表示历法所取之年偏长、积久则节气超前。图中实心金点为原典可查之定值，空心点为史志约计（大业历、戊寅元历、宣明历），灰色空心点为对照项格里高利历；纵轴已压缩至 0.010 日跨度，故 365.2425 与真值在图上几乎相叠，其余差需读悬浮卡中的分钟数。历法数值出处见报告附表，标"约"者以原典复核为准。</div>
+
+<script src="assets/js/echarts.min.js"></script>
+<script src="assets/js/data.js"></script>
+<script>
+var D = window.G05_DATA;
+var GOLD = "#d4a94f", CYAN = "#46b8a2", DIM = "#97a3ae", RED = "#c9553f";
+var AXIS = { axisLine: { lineStyle: { color: "rgba(212,169,79,.4)" } }, axisLabel: { color: DIM, fontSize: 11 }, splitLine: { lineStyle: { color: "rgba(255,255,255,.05)" } } };
+var TIP = { backgroundColor: "rgba(14,20,27,.92)", borderColor: GOLD, textStyle: { color: "#e6ddc8", fontSize: 12 } };
+var cal = D.calendars.filter(function (c) { return !c.compare; });
+var greg = D.calendars.find(function (c) { return c.compare; });
+
+function fmtYear(y) { return y < 0 ? "前" + (-y) : "" + y; }
+function errMin(c) { return +(D.errPerYear(c.yearLen) * 24 * 60).toFixed(2); }
+
+function getCalParam() {
+  var p = new URLSearchParams(location.search).get("cal");
+  if (!p && location.hash.indexOf("cal=") >= 0) p = decodeURIComponent(location.hash.replace(/^#?cal=/, ""));
+  return p;
+}
+var pickName = getCalParam() || "授时历";
+
+/* ---- 主图：历代回归年常数逼近现代真值 ---- */
+var TRUE_YEAR = D.MODERN_YEAR;
+var conv = cal.slice().sort(function (a, b) { return a.year - b.year; }).concat([greg]);
+function convItem(c, i) {
+  var hollow = c.compare || c.approx;
+  return { value: [c.year, +c.yearLen.toFixed(4), c.name],
+    itemStyle: hollow ? { color: "rgba(14,20,27,.9)", borderColor: c.compare ? DIM : GOLD, borderWidth: 2 }
+                      : { color: GOLD },
+    label: { position: i % 2 ? "bottom" : "top", color: c.compare ? DIM : "#e6ddc8" } };
+}
+var cConv = echarts.init(document.getElementById("cConv"));
+cConv.setOption({
+  animationDuration: 1100, animationEasing: "cubicOut",
+  tooltip: Object.assign({ formatter: function (p) {
+    if (p.seriesIndex !== 0) return "";
+    var k = conv[p.dataIndex];
+    return "<b style='color:" + (k.compare ? DIM : GOLD) + "'>" + k.name + "</b> · " + k.dynasty + "（公元" + fmtYear(k.year) + "）<br>"
+      + "回归年取值 <b>" + k.yearLen.toFixed(4) + "</b> 日" + (k.approx ? " <span style='color:" + RED + "'>史志约计</span>" : "") + "<br>"
+      + "与现代真值相差 " + (errMin(k) > 0 ? "+" : "") + errMin(k) + " 分钟/年<br>"
+      + "编订：" + k.author + "<br><span style='color:" + DIM + "'>" + k.note + "</span>"; } }, TIP),
+  grid: { left: 74, right: 26, top: 42, bottom: 44 },
+  xAxis: Object.assign({}, AXIS, { type: "value", min: -250, max: 1750, interval: 250,
+    axisLabel: { color: DIM, fontSize: 10, formatter: function (v) { return v < 0 ? "前" + (-v) : "" + v; } } }),
+  yAxis: Object.assign({}, AXIS, { type: "value", name: "回归年（日）", min: 365.240, max: 365.252, interval: 0.002,
+    axisLine: { onZero: false, lineStyle: { color: "rgba(212,169,79,.4)" } },
+    nameTextStyle: { color: DIM }, axisLabel: { color: DIM, fontSize: 10, formatter: function (v) { return v.toFixed(3); } } }),
+  series: [
+    { type: "line", data: conv.map(convItem), symbol: "circle", symbolSize: 11,
+      animationDelay: function (idx) { return idx * 130; },
+      lineStyle: { color: "rgba(212,169,79,.3)", width: 1, type: "dashed" },
+      label: { show: true, fontSize: 9, distance: 9, formatter: function (p) { return p.data.value[2]; } },
+      emphasis: { scale: 1.6 },
+      markArea: { silent: true, itemStyle: { color: "rgba(212,169,79,.10)" },
+        label: { color: GOLD, fontSize: 11, formatter: "同值相隔 301 年" },
+        data: [[{ xAxis: 1281 }, { xAxis: 1582 }]] } },
+    /* 真值基准线：markLine 会把 yAxis 值按轴刻度精度取整（365.24219→365.242），故改用数据点画线 */
+    { type: "line", silent: true, animation: false, symbol: "circle", symbolSize: 7, showSymbol: true,
+      data: [{ value: [1750, TRUE_YEAR], label: { show: false }, itemStyle: { color: "rgba(201,85,63,.85)" } },
+             { value: [-250, TRUE_YEAR], itemStyle: { color: RED },
+               label: { show: true, color: RED, fontSize: 11, position: "right", distance: 8, offset: [0, -8],
+                 formatter: "现代测定回归年 " + TRUE_YEAR + " 日" } }],
+      lineStyle: { color: "rgba(201,85,63,.85)", width: 1.5 } }
+  ]
+});
+cConv.on("click", function (p) { if (p.seriesIndex === 0 && p.data && p.data.value) renderDetail(conv[p.dataIndex]); });
+
+/* ---- 雷达图 + 按钮切换 ---- */
+var cRadar = echarts.init(document.getElementById("cRadar"));
+var picked = ["授时历", "大衍历", "太初历"].filter(function (n) { return D.radar.items[n]; });
+var RADAR_COLORS = [GOLD, CYAN, "#7f9bd6"];
+function renderRadar() {
+  cRadar.setOption({
+    tooltip: Object.assign({}, TIP),
+    legend: { bottom: 0, textStyle: { color: DIM, fontSize: 11 }, data: picked },
+    radar: { indicator: D.radar.dims.map(function (d) { return { name: d, max: 100 }; }),
+      radius: "62%", center: ["50%", "46%"],
+      axisName: { color: DIM, fontSize: 10 },
+      splitArea: { areaStyle: { color: ["rgba(212,169,79,.04)", "transparent"] } },
+      axisLine: { lineStyle: { color: "rgba(212,169,79,.25)" } }, splitLine: { lineStyle: { color: "rgba(212,169,79,.15)" } } },
+    series: [{ type: "radar", symbolSize: 4,
+      data: picked.map(function (n, i) { return { name: n, value: D.radar.items[n], lineStyle: { color: RADAR_COLORS[i] }, itemStyle: { color: RADAR_COLORS[i] }, areaStyle: { color: RADAR_COLORS[i].replace(")", ",.15)").replace("rgb", "rgba").replace("#", "#") } }; }) }]
+  }, true);
+}
+var btnBox = document.getElementById("radarBtns");
+Object.keys(D.radar.items).forEach(function (n) {
+  var b = document.createElement("button"); b.textContent = n;
+  b.onclick = function () {
+    var i = picked.indexOf(n);
+    if (i >= 0) { picked.splice(i, 1); b.classList.remove("on"); }
+    else if (picked.length < 3) { picked.push(n); b.classList.add("on"); }
+    renderRadar();
+  };
+  if (picked.indexOf(n) >= 0) b.classList.add("on");
+  btnBox.appendChild(b);
+});
+renderRadar();
+
+/* ---- 右侧档案卡（主图单击联动 + 响应其它页传参）---- */
+function renderDetail(k) {
+  document.getElementById("detail").innerHTML =
+    "<div class='t'>" + k.name + "（" + k.dynasty + "）</div>" +
+    "<span class='k'>颁行年份：</span>公元 " + fmtYear(k.year) + " 年<br>" +
+    "<span class='k'>编订者：</span>" + k.author + "<br>" +
+    "<span class='k'>回归年取值：</span><em>" + k.yearLen.toFixed(4) + "</em> 日" +
+    (k.approx ? " <span style='color:" + RED + "'>（史志约计）</span>" : "") + "<br>" +
+    "<span class='k'>与现代真值之差：</span><em>" + errMin(k) + "</em> 分钟/年<br>" +
+    "<span class='k'>史料依据：</span>《" + (k.year < 220 ? "汉书" : k.year < 618 ? "隋书" : k.year < 960 ? "新唐书" : k.dynasty === "金" ? "金史" : "元史") + "·律历(历)志》<br>" +
+    "<span class='k'>简介：</span>" + k.note;
+}
+renderDetail(cal.find(function (x) { return x.name === pickName; }) || cal[cal.length - 1]);
+
+/* 里程碑结论轮播：自动换、悬停暂停、圆点跳转 */
+(function () {
+  var box = document.getElementById("msBox"), dots = document.getElementById("msDots");
+  var slides = box.querySelectorAll(".ms-slide"), cur = 0, timer = null;
+  for (var i = 0; i < slides.length; i++) {
+    var d = document.createElement("i");
+    if (i === 0) d.className = "on";
+    d.setAttribute("data-i", i);
+    d.onclick = function () { go(+this.getAttribute("data-i")); restart(); };
+    dots.appendChild(d);
+  }
+  function go(i) {
+    slides[cur].classList.remove("on"); dots.children[cur].className = "";
+    cur = i; slides[i].classList.add("on"); dots.children[i].className = "on";
+  }
+  function restart() {
+    clearInterval(timer);
+    timer = setInterval(function () { go((cur + 1) % slides.length); }, 7000);
+  }
+  box.onmouseenter = function () { clearInterval(timer); };
+  box.onmouseleave = restart;
+  var m = /[?&]ms=([1-4])/.exec(location.search);
+  if (m) { box.classList.add("ms-cut"); go(+m[1] - 1); clearInterval(timer); timer = null; }
+  else restart();
+})();
+
+window.addEventListener("resize", function () {
+  ["cRadar", "cConv"].forEach(function (id) { echarts.getInstanceByDom(document.getElementById(id)).resize(); });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>G05 · 节气是怎么被算准的 —— 科普四章</title>
+<link rel="stylesheet" href="assets/css/common.css">
+<style>
+  .stage { position: relative; }
+  .chapter { display: none; height: 100%; padding: 10px 14px; gap: 12px; }
+  .chapter.on { display: flex; }
+  .chapter .panel { flex: 1; }
+  .txt { width: 300px; flex: none !important; display: flex; flex-direction: column; }
+  .txt .body { font-size: 13.5px; line-height: 2.15; color: var(--text); padding: 8px 10px; }
+  .txt .body b { color: var(--gold); font-weight: 600; }
+  .txt .body i { color: var(--cyan); font-style: normal; }
+  .bigq { font-size: 17px; color: var(--gold); letter-spacing: 1px; margin-bottom: 6px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 6px 4px; }
+  .chips span { padding: 5px 12px; font-size: 13.5px; cursor: pointer; border-radius: 2px; color: #0e141b; opacity: .88; transition: all .2s; }
+  .chips span:hover { opacity: 1; transform: translateY(-2px); }
+  .steps { display: flex; gap: 0; align-items: stretch; padding: 4px; }
+  .step { flex: 1; position: relative; padding: 10px 12px 12px; margin-right: 22px; background: rgba(212,169,79,.07); border: 1px solid rgba(212,169,79,.25); cursor: pointer; }
+  .step:last-child { margin-right: 0; }
+  .step::after { content: "➤"; position: absolute; right: -18px; top: 50%; transform: translateY(-50%); color: var(--gold-dim); font-size: 13px; }
+  .step:last-child::after { content: ""; }
+  .step .y { color: var(--cyan); font-size: 12px; }
+  .step .t { color: var(--gold); font-size: 15px; margin: 2px 0 4px; letter-spacing: 1px; }
+  .step .d { font-size: 12px; color: var(--text-dim); line-height: 1.7; }
+  .cards3 { display: flex; gap: 12px; flex: 1; }
+  .card3 { flex: 1; padding: 16px 18px; font-size: 13.5px; line-height: 2.1; background: var(--panel); border: 1px solid rgba(212,169,79,.2); position: relative; }
+  .card3 h4 { color: var(--gold); font-size: 15px; letter-spacing: 2px; margin-bottom: 8px; }
+  .card3 b { color: var(--cyan); font-weight: 600; }
+  /* ---- 第③章 从古到今 · 左中右三块图文 ---- */
+  #ch4 { gap: 12px; }
+  .col3 { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .col3 .cimg { height: 46%; min-height: 150px; background-size: cover; background-position: center; border-bottom: 1px solid rgba(212,169,79,.3); }
+  .col3 .ctxt { flex: 1; padding: 14px 16px; overflow: auto; }
+  .col3 .ctxt h4 { color: var(--gold); font-size: 17px; letter-spacing: 1px; margin-bottom: 10px; }
+  .col3 .ctxt p { font-size: 14px; line-height: 2.15; color: var(--text); }
+  .col3 .ctxt b { color: var(--cyan); font-weight: 600; }
+  .col3 .ctxt i { color: var(--gold); font-style: normal; }
+  /* ---- 院画底纹（首尾两章） ---- */
+  #bgPainting { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 1.4s ease;
+    background: linear-gradient(rgba(11,16,22,.86), rgba(11,16,22,.91)), url("assets/img/palace.jpg") center/cover no-repeat;
+    filter: blur(1.5px) saturate(.8); }
+  body.paint #bgPainting { opacity: 1; }
+  /* ---- 章节进度条（小人行走 · 自动播放） ---- */
+  #chProg { position: absolute; bottom: 8px; left: 46px; right: 46px; height: 30px; z-index: 4; }
+  #chProg .cp-track { position: absolute; left: 0; right: 0; bottom: 10px; height: 8px; border-radius: 4px; background: rgba(151,163,174,.22); }
+  #chProg .cp-fill { position: absolute; left: 0; bottom: 0; height: 100%; width: 0; border-radius: 4px;
+    background: linear-gradient(90deg, var(--gold-dim), var(--gold)); box-shadow: 0 0 10px rgba(212,169,79,.6); }
+  #chProg .cp-segs { position: absolute; inset: 0; display: flex; }
+  #chProg .cp-segs b { flex: 1; cursor: pointer; position: relative; }
+  #chProg .cp-segs b::before { content: ""; position: absolute; left: 0; bottom: 8px; width: 1px; height: 12px; background: rgba(212,169,79,.4); }
+  #chProg .cp-segs b::after { content: attr(data-t); position: absolute; left: 8px; bottom: 24px; font-size: 11px; letter-spacing: 1px; color: var(--text-dim); white-space: nowrap; }
+  #chProg .cp-segs b.on::after { color: var(--gold); }
+  #chProg .cp-walker { position: absolute; bottom: 13px; left: 0; transform: translateX(-50%) scaleX(-1); font-size: 24px; line-height: 1;
+    filter: drop-shadow(0 1px 3px rgba(0,0,0,.6)); animation: cpBob .55s ease-in-out infinite; pointer-events: none; }
+  @keyframes cpBob { 0%,100% { transform: translateX(-50%) scaleX(-1) translateY(0); } 50% { transform: translateX(-50%) scaleX(-1) translateY(-3px); } }
+  .stage { height: calc(100vh - 72px - 30px); }
+  .chapter { padding-bottom: 26px; }
+</style>
+</head>
+<body>
+<div id="bgPainting"></div>
+<div class="header">
+  <span class="sub">子页面 3 · 科普阐释</span>
+  <h1>节气是怎么被算准的？—— 一场持续 1700 年的"校钟"</h1>
+  <div class="nav">
+    <a href="index.html">历法总览</a>
+    <a class="active" href="evolution.html">演变科普</a>
+    <a href="accuracy.html">精度演化</a>
+    <a href="network.html">传承网络</a>
+  </div>
+</div>
+
+<div class="stage">
+  <div id="chProg"><div class="cp-track"><div class="cp-fill" id="cpFill"></div></div><div class="cp-segs" id="cpSegs"></div><div class="cp-walker" id="cpWalker">🚶</div></div>
+
+  <!-- ① 一根竿子 -->
+  <div class="chapter" id="ch1">
+    <div class="panel"><span class="c3"></span>
+      <h3>正午日影一年变化（登封 · 表高 8 尺）<small>先立竿，再观影：影子最长=冬至，最短=夏至</small></h3>
+      <div id="cShadow" class="chart"></div>
+    </div>
+    <div class="panel txt"><span class="c3"></span>
+      <h3>溯源</h3>
+      <div class="body">
+        古人最原始的"天文仪器"就是<b>一根直立的竿子（表）</b>和地上量影子的刻度（圭）。<br><br>
+        每天正午量一次影长：<b>冬至</b>影子最长、<b>夏至</b>最短、<b>春分秋分</b>不高不低——
+        先抓住这 4 个关键点，再扩成 8 个、12 个，最终成为 24 个。<br><br>
+        完整的二十四节气名称，最早见于西汉<i>《淮南子·天文训》</i>，与今天完全一致；
+        汉武帝<i>《太初历》</i>首次把节气编进国家历法。<br><br>
+        <i>一竿测影，测了两千年——元代郭守敬把竿子加高到四十尺（高表），精度也随之登顶。</i>
+      </div>
+    </div>
+  </div>
+
+  <!-- ② 天文原理 -->
+  <div class="chapter" id="ch2">
+    <div class="panel"><span class="c3"></span>
+      <h3>太阳的"变速跑道" · 黄道示意<small>偏心率放大绘制 · 地球居中 · 24 点 = 太阳每走 15° · 注意冬侧点密、夏侧点疏</small></h3>
+      <div id="cOrbit" class="chart"></div>
+    </div>
+    <div class="panel"><span class="c3"></span>
+      <h3>同样 24 刀 · 切得一样长吗<small>柱高 = 定气法下太阳每行 15° 的实际天数 · 灰虚线 = 平气法恒 15.218 天</small></h3>
+      <div id="cInt" class="chart"></div>
+    </div>
+    <div class="panel txt"><span class="c3"></span>
+      <h3>原理</h3>
+      <div class="body">
+        从地球上看，太阳一年沿<b>黄道</b>走一圈；每走 <b>15°</b> 定一个节气。<br><br>
+        但太阳走得<b>不均匀</b>：冬天经过"近地点"附近被<i>加速</i>，一格只有约 <i>14.7 天</i>；
+        夏天被<i>减速</i>，一格长达约 <i>15.7 天</i>——这就是左图点距冬密夏疏的原因。<br><br>
+        <b>平气法</b>（前 104 年起）：不看天，直接平均切 24 刀——省事，但节气会漂；<br>
+        <b>定气法</b>（清初 1645 年官方确立，沿用至今）：按太阳实际位置切——这才叫"校准时钟"。
+      </div>
+    </div>
+  </div>
+
+  <!-- ③ 从古到今 · 左中右三块图文 -->
+  <div class="chapter" id="ch4" style="flex-direction:row">
+    <div class="panel col3"><span class="c3"></span>
+      <div class="cimg" style="background-image:url('assets/img/farm.jpg')"></div>
+      <div class="ctxt"><h4>农人的时间日历</h4>
+        <p>节气诞生于<b>黄河流域的农耕</b>："清明前后，种瓜点豆"。它告诉农人何时播种、何时收获，是古代中国最普及的<b>"公共日历"</b>——没有钟表的时代，万里江山按同一套时间耕作。</p></div>
+    </div>
+    <div class="panel col3"><span class="c3"></span>
+      <div class="cimg" style="background-image:url('assets/img/northsouth.jpg')"></div>
+      <div class="ctxt"><h4>一份客观的提醒</h4>
+        <p>节气以<b>中原气候</b>为基准。我国南北跨度大，"霜降"在哈尔滨与在广州完全是两副面孔——先民早已指出<i>"地气不同，不得拘定"</i>。承认局限，恰是这套体系科学的一面。</p></div>
+    </div>
+    <div class="panel col3"><span class="c3"></span>
+      <div class="cimg" style="background-image:url('assets/img/starmap.jpg')"></div>
+      <div class="ctxt"><h4>今天，我们为什么还看节气</h4>
+        <p>它被誉为中国<b>"第五大发明"</b>，2006 年列入国家级非遗、2016 年入选联合国人类非物质文化遗产。图示为南宋<b>苏州石刻天文图</b>——"斗柄东指，天下皆春"，古人刻石传世的，正是这套观象授时的知识。</p></div>
+    </div>
+  </div>
+</div>
+
+<div class="footnote">节气数据：名称次序依《淮南子·天文训》；影长由天文公式实时计算（北纬34.4°，表高8尺）；定气间隔由本组按低精度太阳视黄经公式（Meeus《Astronomical Algorithms》第 25 章）推算 2024-12-21 至 2025-12-21 一年交节时刻而得，与《中国天文年历》公布时刻相差约 6—11 分钟，仅作量级演示。首尾底纹：清代院画素材（仅作低透明度氛围层，出处终稿核对）。完整数据来源与参考文献见"传承网络"页右栏。</div>
+
+<script src="assets/js/echarts.min.js"></script>
+<script src="assets/js/data.js"></script>
+<script>
+var D = window.G05_DATA;
+var GOLD = "#d4a94f", CYAN = "#46b8a2", DIM = "#97a3ae", RED = "#c9553f", BLUE = "#7f9bd6", PURPLE = "#b58fc6";
+var TIP = { backgroundColor: "rgba(14,20,27,.92)", borderColor: GOLD, textStyle: { color: "#e6ddc8", fontSize: 12 } };
+var CAT_COLOR = { "季节": GOLD, "气温": CYAN, "降水": BLUE, "物候": PURPLE };
+var ST = D.solterms;
+
+/* ---- 章节自动轮播（无按钮：12 秒一章 · 滚轮/方向键/进度条分段可手动 · 底部小人随进度行走） ---- */
+var chapters = document.querySelectorAll(".chapter");
+var cur = 0, built = {}, timer = null, CH_SEC = 12000;
+var CH_LABEL = { ch1: "① 一根竿子", ch2: "② 天文原理", ch4: "③ 从古到今" };
+var cpSegs = document.getElementById("cpSegs"), cpFill = document.getElementById("cpFill"), cpWalker = document.getElementById("cpWalker");
+var progStart = Date.now();
+chapters.forEach(function (c, k) {
+  var b = document.createElement("b");
+  b.setAttribute("data-t", CH_LABEL[c.id] || ("第" + (k + 1) + "章"));
+  b.onclick = function () { show(k); reset(); };
+  cpSegs.appendChild(b);
+});
+function show(i) {
+  cur = (i + chapters.length) % chapters.length;
+  chapters.forEach(function (c, k) { c.classList.toggle("on", k === cur); });
+  cpSegs.querySelectorAll("b").forEach(function (d, k) { d.classList.toggle("on", k === cur); });
+  document.body.classList.toggle("paint", cur === 0 || cur === chapters.length - 1);
+  progStart = Date.now();
+  var key = +chapters[cur].id.slice(2);
+  if (!built[key]) { if (BUILD[key]) BUILD[key](); built[key] = true; }
+  requestAnimationFrame(function () {
+    chapters[cur].querySelectorAll(".chart").forEach(function (el) {
+      var c = echarts.getInstanceByDom(el); if (c) c.resize();
+    });
+  });
+}
+function reset() { clearInterval(timer); progStart = Date.now(); timer = setInterval(function () { show(cur + 1); }, CH_SEC); }
+/* 小人随当前章计时沿进度条行走（章内 0→1，跨章连续无缝） */
+(function tickProg() {
+  var N = chapters.length;
+  var frac = Math.min(1, (Date.now() - progStart) / CH_SEC);
+  var pos = (cur + frac) / N * 100;
+  cpFill.style.width = pos + "%";
+  cpWalker.style.left = pos + "%";
+  requestAnimationFrame(tickProg);
+})();
+document.addEventListener("keydown", function (e) {
+  if (e.key === "ArrowRight") { show(cur + 1); reset(); }
+  if (e.key === "ArrowLeft") { show(cur - 1); reset(); }
+});
+var wheelLock = 0;
+document.addEventListener("wheel", function (e) {
+  var now = Date.now(); if (now - wheelLock < 900) return; wheelLock = now;
+  show(cur + (e.deltaY > 0 ? 1 : -1)); reset();
+}, { passive: true });
+
+var BUILD = {};
+
+/* ---- ① 圭表影长 ---- */
+BUILD[1] = function () {
+  var PHI = 34.4, GAO = 8;
+  var shadow = ST.map(function (s, i) {
+    var lam = (315 + i * 15) % 360;                       // 立春=315°黄经
+    var dec = 23.44 * Math.sin(lam * Math.PI / 180);      // 太阳赤纬
+    var h = 90 - (PHI - dec);                             // 正午太阳高度
+    return +(GAO / Math.tan(h * Math.PI / 180)).toFixed(2);
+  });
+  echarts.init(document.getElementById("cShadow")).setOption({
+    tooltip: Object.assign({ trigger: "axis", formatter: function (ps) { var i = ps[0].dataIndex; return ST[i].n + " 正午影长约 " + ps[0].value + " 尺"; } }, TIP),
+    grid: { left: 52, right: 24, top: 34, bottom: 58 },
+    xAxis: { type: "category", data: ST.map(function (s) { return s.n; }), axisLabel: { color: DIM, fontSize: 10, interval: 0, rotate: 40 }, axisLine: { lineStyle: { color: "rgba(212,169,79,.4)" } } },
+    yAxis: { type: "value", name: "影长/尺", nameTextStyle: { color: DIM }, axisLabel: { color: DIM }, splitLine: { lineStyle: { color: "rgba(255,255,255,.05)" } } },
+    series: [{ type: "line", smooth: true, data: shadow, symbolSize: 8,
+      lineStyle: { color: GOLD, width: 2.5 }, itemStyle: { color: function (p) { return [21, 9, 3, 15].indexOf(p.dataIndex) >= 0 ? RED : GOLD; } },
+      areaStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: "rgba(212,169,79,.28)" }, { offset: 1, color: "rgba(212,169,79,0)" }]) },
+      markPoint: { symbolSize: 46, label: { fontSize: 10, color: "#0e141b" },
+        data: [{ name: "冬至", xAxis: 21, yAxis: shadow[21], value: "冬至\n影长", itemStyle: { color: BLUE } },
+               { name: "夏至", xAxis: 9, yAxis: shadow[9], value: "夏至\n影短", itemStyle: { color: RED } },
+               { name: "春分", xAxis: 3, yAxis: shadow[3], value: "春分", itemStyle: { color: CYAN } },
+               { name: "秋分", xAxis: 15, yAxis: shadow[15], value: "秋分", itemStyle: { color: CYAN } }] } }]
+  });
+};
+
+/* ---- ② 天文原理：黄道变速跑道 + 节气间隔柱 ---- */
+BUILD[2] = function () {
+  var ED = 0.30, OMEGA = 283 * Math.PI / 180;   // 示意偏心率（真实 e=0.0167，放大以便目视）
+  function rOf(lam) { return (1 - ED * ED) / (1 + ED * Math.cos(lam * Math.PI / 180 - OMEGA)); }
+  function pt(lamDeg, k) {
+    var r = rOf(lamDeg) * (k || 1), a = lamDeg * Math.PI / 180;
+    return [+(r * Math.cos(a)).toFixed(4), +(r * Math.sin(a)).toFixed(4)];
+  }
+  var path = []; for (var L = 0; L <= 360; L += 2) path.push(pt(L));
+  var el = document.getElementById("cOrbit");
+  var w = el.clientWidth || 700, h = el.clientHeight || 560, R = 1.24;
+  var xr = w >= h ? R * w / h : R, yr = w >= h ? R : R * h / w;
+  echarts.init(el).setOption({
+    tooltip: Object.assign({ formatter: function (p) {
+      if (p.seriesIndex !== 1) return "";
+      var s = ST[p.dataIndex];
+      return "<b style='color:" + CAT_COLOR[s.c] + "'>" + s.n + "</b> · 黄经 " + ((315 + p.dataIndex * 15) % 360) + "°<br>" + s.m + "（" + s.c + "类）";
+    } }, TIP),
+    grid: { left: 8, right: 8, top: 8, bottom: 8 },
+    xAxis: { type: "value", min: -xr, max: xr, show: false },
+    yAxis: { type: "value", min: -yr, max: yr, show: false },
+    series: [
+      { type: "line", data: path, showSymbol: false, silent: true, animation: false, z: 1,
+        lineStyle: { color: "rgba(212,169,79,.4)", width: 1.2, type: "dashed" } },
+      { type: "scatter", z: 3, symbolSize: 9,
+        data: ST.map(function (s, i) { return { value: pt((315 + i * 15) % 360), itemStyle: { color: CAT_COLOR[s.c] } }; }),
+        emphasis: { scale: 1.9 } },
+      { type: "scatter", symbolSize: 0.1, silent: true, z: 4,
+        data: ST.map(function (s, i) { return { value: pt((315 + i * 15) % 360, 1.16), label: { show: true, formatter: s.n, color: "rgba(230,221,200,.82)", fontSize: 11 } }; }),
+        label: { show: true } },
+      { type: "scatter", symbolSize: 15, silent: true, z: 5, data: [{ value: [0, 0] }],
+        itemStyle: { color: CYAN, borderColor: "#0e141b", borderWidth: 2, shadowBlur: 12, shadowColor: "rgba(70,184,162,.8)" },
+        label: { show: true, position: "bottom", distance: 8, formatter: "地球（观测者）", color: CYAN, fontSize: 12 } },
+      { type: "lines", coordinateSystem: "cartesian2d", silent: true, z: 2, polyline: true,
+        data: [{ coords: path.concat([path[0]]) }],
+        lineStyle: { color: "rgba(212,169,79,0)", width: 0.5 },
+        effect: { show: true, period: 10, trailLength: 0.5, symbol: "circle", symbolSize: 7, color: "#f5d280" } },
+      { type: "scatter", symbolSize: 0.1, silent: true, z: 6,
+        data: [{ value: pt(283, 0.7), label: { show: true, formatter: "近日 · 冬至前后太阳最快\n一格仅约 14.7 天", color: BLUE, fontSize: 12, align: "center" } },
+               { value: pt(103, 1.32), label: { show: true, formatter: "远日 · 夏至前后太阳最慢\n一格达约 15.7 天", color: GOLD, fontSize: 12, align: "center" } }] },
+      { type: "scatter", symbolSize: 0.1, silent: true, z: 6, data: [{ value: [pt(283)[0] * 0.5, pt(283)[1] * 0.5] }],
+        label: { show: true, formatter: "运行方向 →", color: "rgba(151,163,174,.7)", fontSize: 11 } }
+    ]
+  });
+
+  var DQMAP = {}; D.dingqi.items.forEach(function (t) { DQMAP[t.n] = t.days; });
+  var PQ = D.dingqi.pingqi;
+  var ding = ST.map(function (s) { return DQMAP[s.n]; });
+  echarts.init(document.getElementById("cInt")).setOption({
+    tooltip: Object.assign({ trigger: "axis", formatter: function (ps) {
+      var i = ps[0].dataIndex, nx = ST[(i + 1) % 24], v = ps[0].value;
+      return ps[0].name + " → " + nx.n + "：" + v + " 天（较平气 " + (v < PQ ? "短 " : "长 ") + Math.abs(v - PQ).toFixed(3) + " 天）"; } }, TIP),
+    grid: { left: 44, right: 14, top: 30, bottom: 58 },
+    xAxis: { type: "category", data: ST.map(function (s) { return s.n; }), axisLabel: { color: DIM, fontSize: 9, interval: 1, rotate: 40 }, axisLine: { lineStyle: { color: "rgba(212,169,79,.4)" } } },
+    yAxis: { type: "value", min: 14.4, max: 16, name: "天", nameTextStyle: { color: DIM }, axisLabel: { color: DIM }, splitLine: { lineStyle: { color: "rgba(255,255,255,.05)" } } },
+    series: [{ type: "bar", data: ding, barWidth: "62%",
+      itemStyle: { color: function (p) { return p.value < PQ ? BLUE : GOLD; }, borderRadius: [2, 2, 0, 0] },
+      markLine: { silent: true, symbol: "none", label: { color: DIM, fontSize: 11, position: "insideEndTop", distance: [8, 5],
+          formatter: "平气 " + PQ + " 天" },
+        lineStyle: { color: "rgba(151,163,174,.85)", type: "dashed" }, data: [{ yAxis: PQ }] } }]
+  });
+};
+
+show(0); reset();
+window.addEventListener("resize", function () {
+  chapters[cur].querySelectorAll(".chart").forEach(function (el) {
+    var c = echarts.getInstanceByDom(el); if (c) c.resize();
+  });
+});
+</script>
+</body>
+</html>

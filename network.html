@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>G05 · 历法传承网络 —— 复杂网络视角</title>
+<link rel="stylesheet" href="assets/css/common.css">
+<style>
+  /* ---- 纵向无缝滚动块（CSS transform，file:// 无兼容问题） ---- */
+  .mq { flex: 1; min-height: 0; overflow: hidden; position: relative; }
+  .mq .track { display: flex; flex-direction: column; animation: mqUp linear infinite; }
+  .mq:hover .track { animation-play-state: paused; }
+  @keyframes mqUp { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+  .mqi { padding: 7px 10px; border-bottom: 1px dashed rgba(212,169,79,.16); font-size: 12.5px; line-height: 1.75; color: var(--text-dim); cursor: pointer; }
+  .mqi:hover { background: rgba(212,169,79,.08); }
+  .mqi b { color: var(--gold); font-weight: 600; margin-right: 8px; }
+  .mqi i { font-style: normal; color: var(--cyan); }
+  .mqi p { margin: 1px 0 0; font-size: 12px; }
+  .mq-ref .mqi { cursor: default; }
+  .mq-ref .mqi:hover { background: transparent; }
+</style>
+</head>
+<body>
+<div class="header">
+  <span class="sub">子页面 2 / 分主题</span>
+  <h1>历法传承网络 · 人物—历法—方法的知识谱系</h1>
+  <div class="nav">
+    <a href="index.html">历法总览</a>
+    <a href="evolution.html">演变科普</a>
+    <a href="accuracy.html">精度演化</a>
+    <a class="active" href="network.html">传承网络</a>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="col col-c" style="width:70%">
+    <div class="panel"><span class="c3"></span>
+      <h3>传承关系图谱<small>节点大小=度中心性 · 金色流光=历法传承的血脉方向 · 节点可拖拽 · 单击档案 · 双击历法跳精度页</small></h3>
+      <div class="ctrl">
+        <span>时间切片</span>
+        <input type="range" id="yearSlider" min="-104" max="1281" step="1" value="1281">
+        <b id="yearLabel" style="color:#d4a94f;min-width:96px;text-align:right">至公元 1281 年</b>
+        <button id="btnPath" style="background:transparent;color:#97a3ae;border:1px solid rgba(151,163,174,.4);padding:4px 12px;font-size:12px;cursor:pointer">显示千年传承链</button>
+      </div>
+      <div id="cGraph" class="chart"></div>
+    </div>
+  </div>
+  <div class="col col-r" style="width:30%">
+    <div class="panel" style="flex:0.85"><span class="c3"></span>
+      <h3>节点档案</h3>
+      <div class="info-card" id="detail">点击左侧任意节点查看其度中心性与史料依据。</div>
+    </div>
+    <div class="panel" style="flex:0.95"><span class="c3"></span>
+      <h3>服务对象与作用<small>这块大屏为谁而做</small></h3>
+      <div class="info-card">
+        <em>天文史/传统文化展馆观众</em>——循环导览中直观看到"谁继承了谁"；<br>
+        <em>课程与答辩演示</em>——关系图谱+时间切片演示复杂网络方法；<br>
+        <em>历史爱好者自查</em>——单击节点即得度中心性与史志出处。<br>
+        结构发现：大衍历是唐前诸历与授时历间的枢纽；岁差、定朔等方法节点跨越王朝断裂；网络密度随"易代改历"呈<em>断裂—重建</em>的锯齿式生长。
+      </div>
+    </div>
+    <div class="panel" style="flex:1.1"><span class="c3"></span>
+      <h3>历代历法简介<small>自动滚动 · 悬停暂停 · 单击进入精度页</small></h3>
+      <div class="mq" id="mqCal"></div>
+    </div>
+    <div class="panel" style="flex:1"><span class="c3"></span>
+      <h3>数据来源与参考文献<small>上下循环滚动 · 悬停暂停</small></h3>
+      <div class="mq" id="mqRef"></div>
+    </div>
+  </div>
+</div>
+<div class="footnote">关系依据：《汉书·律历志》《宋书·历志》《隋书·律历志》《新唐书·历志》《金史·历志》《元史·历志》；边属性含"编订/继承/应用"三类，终稿将扩充至 25 部历法、120+ 条边。</div>
+
+<script src="assets/js/echarts.min.js"></script>
+<script src="assets/js/data.js"></script>
+<script>
+var D = window.G05_DATA;
+var GOLD = "#d4a94f", CYAN = "#46b8a2", DIM = "#97a3ae", RED = "#c9553f";
+var TIP = { backgroundColor: "rgba(14,20,27,.92)", borderColor: GOLD, textStyle: { color: "#e6ddc8", fontSize: 12 } };
+var TYPE_STYLE = {
+  "历法": { color: GOLD, symbol: "circle" },
+  "人物": { color: CYAN, symbol: "rect" },
+  "方法": { color: RED, symbol: "diamond" }
+};
+var KIND_COLOR = { "编订": "rgba(212,169,79,.75)", "同编": "rgba(212,169,79,.6)", "上表颁行": "rgba(212,169,79,.6)", "修订": "rgba(212,169,79,.6)",
+  "继承": "rgba(70,184,162,.7)", "采纳岁差": "rgba(70,184,162,.7)", "批判继承": "rgba(70,184,162,.55)", "批判参照": "rgba(70,184,162,.55)", "岁差参照": "rgba(70,184,162,.55)", "参照": "rgba(70,184,162,.55)", "承袭历术": "rgba(70,184,162,.7)", "递修": "rgba(70,184,162,.7)", "采用回归年值": "rgba(70,184,162,.8)", "继承历术": "rgba(70,184,162,.8)", "开先声": "rgba(201,85,63,.6)", "沿用": "rgba(127,155,214,.6)" };
+
+/* ---- 度中心性（前端实时计算，等价于 NetworkX degree_centrality）---- */
+var deg = {};
+D.nodes.forEach(function (n) { deg[n.id] = 0; });
+D.links.forEach(function (l) { deg[l.source]++; deg[l.target]++; });
+var N = D.nodes.length;
+D.nodes.forEach(function (n) { n.centr = +(deg[n.id] / (N - 1)).toFixed(3); });
+
+var cGraph = echarts.init(document.getElementById("cGraph"));
+var pathMode = false;
+var lastNodes = [], lastLinks = [], personIds = {};
+D.nodes.forEach(function (n) { if (n.type === "人物") personIds[n.id] = 1; });
+
+/* 布局稳定/节点拖动后，把历法间传承边的像素坐标喂给流光层 */
+function updateFlow() {
+  var gdata = cGraph.getModel().getSeriesByIndex(0).getData();
+  if (!gdata) return;
+  var pos = {};
+  lastNodes.forEach(function (n, i) { var p = gdata.getItemLayout(i); if (p && p.length === 2) pos[n.id] = [p[0], p[1]]; });
+  var data = lastLinks.filter(function (l) { return !personIds[l.source] && !personIds[l.target]; })
+    .map(function (l) { return pos[l.source] && pos[l.target] ? { coords: [pos[l.source], pos[l.target]] } : null; })
+    .filter(Boolean);
+  cGraph.setOption({ series: [{ id: "flow", data: data }] });
+}
+cGraph.on("layoutend", updateFlow);
+setInterval(updateFlow, 1200);
+
+// 千年传承链（无向最短路径 太初历→授时历，BFS 实时计算）
+function bfsPath(a, b) {
+  var adj = {}; D.links.forEach(function (l) { (adj[l.source] = adj[l.source] || []).push(l.target); (adj[l.target] = adj[l.target] || []).push(l.source); });
+  var prev = {}, q = [a]; prev[a] = null;
+  while (q.length) {
+    var u = q.shift(); if (u === b) break;
+    (adj[u] || []).forEach(function (v) { if (!(v in prev)) { prev[v] = u; q.push(v); } });
+  }
+  if (!(b in prev)) return [];
+  var p = [], c = b; while (c) { p.unshift(c); c = prev[c]; } return p;
+}
+
+function renderGraph(maxYear) {
+  var vNodes = D.nodes.filter(function (n) { return n.year <= maxYear; });
+  var keep = {}; vNodes.forEach(function (n) { keep[n.id] = 1; });
+  var vLinks = D.links.filter(function (l) { return keep[l.source] && keep[l.target] && l.year <= maxYear; });
+  var chain = pathMode ? bfsPath("太初历", "授时历") : [];
+  var onChain = {}; chain.forEach(function (id) { onChain[id] = 1; });
+
+  cGraph.setOption({
+    tooltip: Object.assign({ formatter: function (p) {
+      if (p.dataType === "edge") return p.data.kind + "：" + p.data.source + " → " + p.data.target + "<br>出处：" + (p.data.src_text || "");
+      var n = vNodes[p.dataIndex];
+      return "<b style='color:" + GOLD + "'>" + n.id + "</b>（" + n.type + "）<br>度中心性 " + n.centr + " · 出现于公元" + (n.year < 0 ? "前" + -n.year : n.year) + "年<br>点击查看详情";
+    } }, TIP),
+    legend: [{ data: ["历法", "人物", "方法"], textStyle: { color: DIM }, top: 4, left: 8, inactiveColor: "#3a444e" }],
+    series: [{
+      type: "graph", layout: "force", roam: false, draggable: true,
+      categories: [{ name: "历法" }, { name: "人物" }, { name: "方法" }],
+      force: { repulsion: 320, edgeLength: [60, 140], gravity: 0.08 },
+      data: vNodes.map(function (n) {
+        var s = TYPE_STYLE[n.type];
+        return { name: n.id, category: ["历法", "人物", "方法"].indexOf(n.type), symbol: s.symbol,
+          symbolSize: 14 + deg[n.id] * 4.5,
+          itemStyle: pathMode && !onChain[n.id] ? { color: "rgba(90,100,110,.25)" } : { color: s.color, borderColor: onChain[n.id] ? "#fff" : "transparent", borderWidth: onChain[n.id] ? 2 : 0, shadowBlur: 6, shadowColor: "rgba(212,169,79,.4)" } };
+      }),
+      links: vLinks.map(function (l) {
+        var inChain = pathMode && onChain[l.source] && onChain[l.target] &&
+          Math.abs(chain.indexOf(l.source) - chain.indexOf(l.target)) === 1;
+        return { source: l.source, target: l.target, kind: l.kind, src_text: l.src_text,
+          lineStyle: { color: inChain ? "#fff" : (KIND_COLOR[l.kind] || "rgba(151,163,174,.4)"),
+            width: inChain ? 3 : 1.4, curveness: 0.15, opacity: pathMode && !inChain ? 0.12 : 0.85 } };
+      }),
+      label: { show: true, position: "right", color: "#e6ddc8", fontSize: 11 },
+      edgeSymbol: ["none", "arrow"], edgeSymbolSize: 6,
+      emphasis: { focus: "adjacency", lineStyle: { width: 3 } }
+    }, {
+      // 流光粒子层：坐标在力导向布局稳定后由 updateFlow 注入（像素空间，故 roam 已禁用）
+      id: "flow", type: "lines", coordinateSystem: "none", silent: true, zlevel: 2,
+      effect: { show: true, period: 4.5, trailLength: 0.6, symbol: "circle", symbolSize: 4.5, color: "#f5d280" },
+      lineStyle: { color: "rgba(212,169,79,.05)", width: 1, curveness: 0.15 },
+      data: []
+    }]
+  }, true);
+  lastNodes = vNodes; lastLinks = vLinks;
+}
+
+var slider = document.getElementById("yearSlider"), yLabel = document.getElementById("yearLabel");
+function label4(y) { return y < 0 ? "公元前 " + (-y) + " 年" : "至公元 " + y + " 年"; }
+slider.oninput = function () { yLabel.textContent = label4(+this.value); renderGraph(+this.value); };
+document.getElementById("btnPath").onclick = function () {
+  pathMode = !pathMode;
+  this.style.color = pathMode ? "#0e141b" : DIM;
+  this.style.background = pathMode ? GOLD : "transparent";
+  renderGraph(+slider.value);
+};
+
+cGraph.on("click", function (p) {
+  if (p.dataType !== "node") return;
+  var n = D.nodes.find(function (x) { return x.id === p.data.name; });
+  var rels = D.links.filter(function (l) { return l.source === n.id || l.target === n.id; });
+  document.getElementById("detail").innerHTML =
+    "<div class='t'>" + n.id + " <span style='font-size:12px;color:#97a3ae'>（" + n.type + "）</span></div>" +
+    "<span class='k'>度中心性：</span><em>" + n.centr + "</em>（关联 " + deg[n.id] + " 条传承关系）<br>" +
+    "<span class='k'>出现时间：</span>公元 " + (n.year < 0 ? "前" + -n.year : n.year) + " 年<br>" +
+    "<span class='k'>关联边：</span><br>" + rels.map(function (l) {
+      return "· " + l.source + " —" + l.kind + "→ " + l.target + " <span style='color:#97a3ae'>（" + l.src_text + "）</span>";
+    }).join("<br>");
+});
+
+cGraph.on("dblclick", function (p) {
+  if (p.dataType !== "node") return;
+  var n = D.nodes.find(function (x) { return x.id === p.data.name; });
+  if (n && n.type === "历法") location.href = "accuracy.html#cal=" + encodeURIComponent(n.id);
+});
+
+renderGraph(1281);
+
+/* 深链：?to=年份 定位时间切片，?chain=1 展开传承链（录屏/讲解可复现同一状态） */
+(function () {
+  var q = new URLSearchParams(location.search);
+  var to = q.get("to");
+  if (to !== null && to !== "" && !isNaN(+to)) {
+    slider.value = to; yLabel.textContent = label4(+to); renderGraph(+to);
+  }
+  if (q.get("chain") === "1") document.getElementById("btnPath").click();
+})();
+
+/* ---- 右栏滚动块：历法简介 + 数据来源与参考文献 ---- */
+function marquee(el, itemsHtml, dur) {
+  el.innerHTML = "<div class='track'>" + itemsHtml + itemsHtml + "</div>";
+  el.querySelector(".track").style.animationDuration = dur + "s";
+}
+var calHtml = D.calendars.filter(function (c) { return !c.compare; }).map(function (c) {
+  return "<div class='mqi' data-cal='" + c.name + "'><b>" + c.name + "</b><span style='color:#7f9bd6'>" + c.dynasty + " · 公元" +
+    (c.year < 0 ? "前" + (-c.year) : c.year) + " 年</span><p>" + c.note + "。编订：" + c.author + "。</p></div>";
+}).join("");
+marquee(document.getElementById("mqCal"), calHtml, 46);
+document.getElementById("mqCal").addEventListener("click", function (e) {
+  var a = e.target.closest(".mqi");
+  if (a) location.href = "accuracy.html#cal=" + encodeURIComponent(a.dataset.cal);
+});
+var refHtml = [
+  "《汉书·律历志》《晋书·律历志》《宋书·历志》《隋书·律历志》——汉隋诸历回归年常数",
+  "《新唐书·历志》《金史·历志》《元史·历志》《明史·历志》——唐金元明历术源流",
+  "《淮南子·天文训》——二十四节气名称次序最早全载",
+  "陈久金《中国历法科技史话》——历代改历次数约计依据",
+  "现代回归年真值 365.24219 日（J2000 历元）",
+  "南宋苏州石刻天文图（1247 年，公有领域）——首页底纹与科普插图",
+  "清代院画风格素材——科普页氛围底纹（出处终稿核对）",
+  "农耕/南北差异插图为 AI 生成示意图，仅作科普氛围",
+  "雷达图评分为文献定性打分（0–100），评分依据表见课程设计报告附表",
+  "标注\u201c约\u201d的回归年数值以原典核对为准（approx=true 项）"
+].map(function (s) { return "<div class='mqi'><i>▪</i> " + s + "</div>"; }).join("");
+var mqRef = document.getElementById("mqRef");
+mqRef.classList.add("mq-ref");
+marquee(mqRef, refHtml, 34);
+
+window.addEventListener("resize", function () {
+  cGraph.resize();
+});
+</script>
+</body>
+</html>
