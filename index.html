@@ -421,6 +421,7 @@ ST.forEach(function (s, k) {
       ctx.fillText(d.name, 0, 0); ctx.restore();
       ctx.lineWidth = 1;
     });
+    var nearNames = [];
     cal.forEach(function (c) {
       var a = ang(c.year), x = g.cx + (r1 + 9) * Math.cos(a), y = g.cy + (r1 + 9) * Math.sin(a);
       var near = Math.abs(((c.year - st.year) / SPAN) * 2 * Math.PI) < 0.05;
@@ -428,11 +429,15 @@ ST.forEach(function (s, k) {
       ctx.fillStyle = near ? "#f5d280" : "rgba(212,169,79,.6)";
       if (near) { ctx.shadowColor = GOLD; ctx.shadowBlur = 12; }
       var s = near ? 7 : 4.5; ctx.fillRect(-s / 2, -s / 2, s, s); ctx.restore(); ctx.shadowBlur = 0;
-      if (near) {
-        ctx.fillStyle = "#f5d280"; ctx.font = "600 13px 'Noto Serif SC',serif"; ctx.textAlign = "center";
-        ctx.fillText(c.name + " 颁行", g.cx, g.cy - r1 - 30);
-      }
+      if (near) nearNames.push(c.name);
     });
+    /* 标签画在 12 点指针右侧：指针三角形占 cx±6，居中排版会被它压住字 */
+    if (nearNames.length) {
+      ctx.fillStyle = "#f5d280"; ctx.font = "600 13px 'Noto Serif SC',serif";
+      ctx.textAlign = "left"; ctx.textBaseline = "middle";
+      ctx.fillText(nearNames.join(" · ") + " 颁行", g.cx + 13, g.cy - r1 - 28);
+      ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+    }
   }
 
   function drawPointer(g) {
